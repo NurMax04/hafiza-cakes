@@ -9,7 +9,8 @@ const mix = (a, b, t) => a + (b - a) * t;
 const money = n => Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, " ") + " ₸";
 const kg = w => String(w).replace(".", ",") + " кг";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const thumb = f => `img/thumbs/${f}.webp`;
+const VER = "?v=2";      // поменять, если заменили картинку с тем же именем
+const thumb = f => `img/thumbs/${f}.webp${VER}`;
 
 /* ---------- цены и скидки ---------- */
 /* цена за целый вес из прайса; 1,5 кг считается как середина между 1 и 2 */
@@ -78,7 +79,7 @@ class Sprite {
     this.file = file; const [W, H, w, h] = META[file]; this.ox = PAD.L + w / 2; this.oy = PAD.T + h / 2; this.w = w; this.h = h;
     this.n = 1 / Math.sqrt(w * h) / Math.pow(w / h, .18);      // одинаковая «масса» на глаз
     this.el.style.width = W + "px"; this.el.style.height = H + "px"; this.el.style.transformOrigin = `${this.ox}px ${this.oy}px`;
-    this.img.width = W; this.img.height = H; this.img.src = `img/cakes/${file}.webp`;
+    this.img.width = W; this.img.height = H; this.img.src = `img/cakes/${file}.webp${VER}`;
   }
   put(x, y, s, r, z, o) {
     const k = s * this.n; this.x = x; this.y = y; this.s = k;
@@ -345,7 +346,7 @@ function snapshot() {
 function line(o) {
   if (o.kind === "set") { const s = SETS.find(x => x.id === o.id), p = s.price - SET_PROMO, q = o.qty || 1;
     return { img: s.id, name: `Сет «${s.name}»`, price: p * q, old: SET_PROMO ? s.price * q : 0, off: PROMO, short: q > 1 ? `${q} × ${money(p)}` : s.items, desc: (q > 1 ? `${q} ${q < 5 ? "сета" : "сетов"}, в каждом ` : "") + s.items,
-      msg: `🍓 Сет «${s.name}», клубника в шоколаде\n🎁 Внутри: ${s.items}\n🔢 Количество: ${q}\n💰 Цена: ${q > 1 ? `${q} × ` : ""}${money(p)}${SET_PROMO ? ` (акция −${money(SET_PROMO)}, обычная ${money(s.price)})` : ""}\n📷 Фото: ${MENU_URL}img/strawberry/${s.id}.jpg\n` }; }
+      msg: `🍓 Сет «${s.name}», клубника в шоколаде\n🎁 Внутри: ${s.items}\n🔢 Количество: ${q}\n💰 Цена: ${q > 1 ? `${q} × ` : ""}${money(p)}${SET_PROMO ? ` (акция −${money(SET_PROMO)}, обычная ${money(s.price)})` : ""}\n📷 Фото: ${s.photo || `${MENU_URL}img/strawberry/${s.id}.jpg`}\n` }; }
   if (o.kind === "piece") { const n = o.dark + o.white, p = PIECES.reduce((a, x) => a + x.price * o[x.key], 0), parts = PIECES.filter(x => o[x.key]).map(x => `${x.name.toLowerCase()} ${o[x.key]} шт`);
     return { img: "pieces", name: "Клубника поштучно", price: p, old: 0, short: `${n} шт`, desc: `${n} шт: ${parts.join(", ")}`,
       msg: `🍓 Клубника в шоколаде поштучно\n` + PIECES.filter(x => o[x.key]).map(x => `${x.key === "dark" ? "🍫" : "🤍"} ${x.name}: ${o[x.key]} шт × ${money(x.price)}\n`).join("") + `💰 Всего ${n} шт, ${money(p)}\n` }; }

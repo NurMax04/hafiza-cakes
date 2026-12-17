@@ -65,7 +65,8 @@ const CANDLES = [
 const SETS = [
   { id: "set-kinder",    name: "Киндер",    price: 4690,  count: "6 шт",  items: "6 шт клубники",                          tint: "#b7cdb2" },
   { id: "set-mix-mini",  name: "Mix mini",  price: 6600,  count: "9 шт",  items: "9 шт клубники",                          tint: "#f0d2a0" },
-  { id: "set-lyubov",    name: "Любовь",    price: 8490,  count: "12 шт", items: "12 шт клубники",                         tint: "#c9c2e2" },
+  { id: "set-lyubov",    name: "Любовь",    price: 8490,  count: "12 шт", items: "12 шт клубники",                         tint: "#c9c2e2",
+    photo: "https://nurmax04.github.io/hafiza-cakes/img/photo/set-lyubov.jpg" },
   { id: "set-romantika", name: "Романтика", price: 8990,  count: "14 шт", items: "10 шт клубники и 4 шт банана в шоколаде", tint: "#e6b3a0" },
   { id: "set-mega",      name: "Мега",      price: 12900, count: "20 шт", items: "20 шт клубники",                         tint: "#a9c6d2" },
 ];
@@ -151,7 +152,7 @@ const META = {
   "bentobig-lilac": [837,783,749,697],
   "bentobig-pink": [837,783,749,697],
   "set-kinder": [756,569,668,483],
-  "set-lyubov": [812,896,724,810],
+  "set-lyubov": [908,918,820,832],
   "set-mega": [585,851,497,765],
   "set-mix-mini": [776,865,688,779],
   "set-romantika": [645,859,557,773],
