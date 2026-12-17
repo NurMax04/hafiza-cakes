@@ -1,0 +1,9 @@
+/* Снег рисует js/decor/snow.js, здесь только сам холст */
+.snow {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 6; /* над картинками на сцене, под текстом и карточкой */
+	pointer-events: none;
+}

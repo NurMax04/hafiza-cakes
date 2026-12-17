@@ -19,6 +19,7 @@ import { initControls } from "./detail/controls.js";
 import { initScroll } from "./detail/scroll.js";
 import { initGestures } from "./input/gestures.js";
 import { initCart } from "./order/cart.js";
+import { initSnow } from "./decor/snow.js";
 
 S.items = SECTIONS.cakes;
 S.N = S.items.length;
@@ -31,6 +32,7 @@ initControls();
 initScroll();
 initCard();
 initCart();
+initSnow();
 
 addEventListener("resize", layout);
 layout();
