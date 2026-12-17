@@ -10,6 +10,7 @@ const money = n => Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, " ") + 
 const kg = w => String(w).replace(".", ",") + " кг";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const VER = "?v=2";      // поменять, если заменили картинку с тем же именем
+const src = f => `img/cakes/${f}.webp${VER}`;
 const thumb = f => `img/thumbs/${f}.webp${VER}`;
 
 /* ---------- цены и скидки ---------- */
@@ -55,37 +56,49 @@ const PATH = {      // d: [x от ширины, y от высоты, масшт�
   wide:  { "-4": [-.14,1.2,.1,-20], "-3": [-.03,1.06,.15,-18], "-2": [.115,.885,.25,-13], "-1": [.268,.735,.43,-8], 0: [.505,.455,1,0], 1: [.742,.265,.47,5], 2: [.892,.222,.28,8], 3: [1.0,.245,.17,10], 4: [1.14,.3,.1,12] },
   phone: { "-4": [-.9,1,.1,-18], "-3": [-.6,.92,.14,-16], "-2": [-.2,.82,.24,-13], "-1": [.14,.705,.4,-9], 0: [.5,.525,1,0], 1: [.865,.35,.4,7], 2: [1.16,.3,.26,9], 3: [1.5,.28,.16,10], 4: [1.8,.28,.1,12] },
 };
+const PT = [0, 0, 0, 0];      // один массив на все вызовы, чтобы не мусорить в памяти каждый кадр
 function path(d) {
-  const P = phone ? PATH.phone : PATH.wide, i = clamp(Math.floor(d), -4, 3), t = clamp(d - i, 0, 1);
+  const P = phone ? PATH.phone : PATH.wide, i = clamp(Math.floor(d), -4, 3), t = clamp(d - i, 0, 1), t2 = t * t, t3 = t2 * t;
   const p0 = P[Math.max(i - 1, -4)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(i + 2, 4)];
-  return p1.map((b, k) => { const a = p0[k], c = p2[k], e = p3[k];
-    return .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t * t * t); });
+  for (let k = 0; k < 4; k++) PT[k] = .5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t3);
+  return PT;
 }
 function layout() {
   VW = innerWidth; VH = innerHeight; phone = VW <= 900;
   if (phone) { const h = Math.min(VH * .54, VW >= 600 && VH >= 900 ? 600 : 460); L = { home: Math.min(VW * .72, VH * .34), S: Math.min(VW * .56, h * .5), cx: VW / 2, cy: 56 + (h - 56 - 84) * .6, rx: VW * .37, up: h * .27, h }; }
   else { const w = VW - clamp(VW * .34, 400, 500); L = { home: Math.min(VW * .355, VH * .58), S: Math.min(w * .5, VH * .52), cx: w * .5, cy: VH * .52, rx: w * .375, up: VH * .365, h: VH }; }
-  if (opened && opened.kind === "piece") pile(); wake();
+  L.dpr = Math.max(1, window.devicePixelRatio || 1);
+  L.tape = tape.clientWidth; cakes.forEach(s => s.fit()); variants.forEach(s => s.fit());
+  if (names.length) measure(); if (opened && opened.kind === "piece") pile(); decoDirty = true; wake();
 }
 
 /* ---------- спрайты ---------- */
-const stage = $("stage");
+const stage = $("stage"), tape = $("tape"), ticks = tape.firstElementChild;
+let hold = false, decoDirty = true;
 class Sprite {
-  constructor(file, lazy) {
-    const e = this.el = document.createElement("div"); e.className = "cake"; e.sprite = this;
-    const i = this.img = new Image(); i.alt = ""; i.decoding = "async"; i.draggable = false; if (lazy) i.loading = "lazy"; e.append(i); stage.append(e); this.set(file);
+  constructor(file, high) {
+    const e = this.el = document.createElement("div"); e.className = "cake"; e.style.visibility = "hidden"; e.sprite = this; this.vis = false; this.z = this.o = null;
+    const i = this.img = new Image(); i.alt = ""; i.decoding = "async"; i.draggable = false; if (high !== undefined) i.fetchPriority = high ? "high" : "low"; e.append(i); stage.append(e); this.set(file);
   }
   set(file) {
-    this.file = file; const [W, H, w, h] = META[file]; this.ox = PAD.L + w / 2; this.oy = PAD.T + h / 2; this.w = w; this.h = h;
+    this.file = file; const [W, H, w, h] = META[file]; this.W = W; this.H = H; this.w = w; this.h = h;
     this.n = 1 / Math.sqrt(w * h) / Math.pow(w / h, .18);      // одинаковая «масса» на глаз
-    this.el.style.width = W + "px"; this.el.style.height = H + "px"; this.el.style.transformOrigin = `${this.ox}px ${this.oy}px`;
-    this.img.width = W; this.img.height = H; this.img.src = `img/cakes/${file}.webp${VER}`;
+    this.img.src = src(file); this.ready = false;
+    const i = this.img, done = () => { if (this.file === file) { this.ready = true; wake(); } }; this.wait = i.decode ? i.decode().then(done, done) : new Promise(r => i.onload = i.onerror = () => { done(); r(); });
+    this.fit();
   }
+  /* слой точка в точку повторяет файл картинки: видеокарта масштабирует оригинал один раз, без потери резкости и лишней памяти */
+  fit() {
+    if (!L.dpr) return; const f = this.f = 1 / L.dpr, s = this.el.style; this.ox = (PAD.L + this.w / 2) * f; this.oy = (PAD.T + this.h / 2) * f;
+    s.width = this.W * f + "px"; s.height = this.H * f + "px"; s.transformOrigin = `${this.ox}px ${this.oy}px`; if (this.top) this.top.style.transform = `scale(${f})`;
+  }
+  /* всё, что лежит на торте (свечи, надпись), живёт в координатах картинки */
+  over() { if (!this.top) { this.top = document.createElement("div"); this.top.className = "over"; this.top.style.transform = `scale(${this.f})`; this.el.append(this.top); } return this.top; }
   put(x, y, s, r, z, o) {
-    const k = s * this.n; this.x = x; this.y = y; this.s = k;
-    const vis = o > .01 && x + this.w * k > -60 && x - this.w * k < VW + 60; this.el.style.visibility = vis ? "" : "hidden"; if (!vis) return;
-    this.el.style.transform = `translate3d(${(x - this.ox).toFixed(2)}px,${(y - this.oy).toFixed(2)}px,0) rotate(${r.toFixed(2)}deg) scale(${k.toFixed(4)})`;
-    this.el.style.zIndex = z; this.el.style.opacity = o >= .995 ? "" : o.toFixed(3);
+    const k = s * this.n, st = this.el.style; this.x = x; this.y = y; this.s = k; if (!this.ready) o = 0;
+    const vis = o > .01 && x + this.w * k > -60 && x - this.w * k < VW + 60; if (vis !== this.vis) { this.vis = vis; st.visibility = vis ? "" : "hidden"; } if (!vis) return;
+    st.transform = `translate3d(${(x - this.ox).toFixed(2)}px,${(y - this.oy).toFixed(2)}px,0) rotate(${r.toFixed(2)}deg) scale(${(k / this.f).toFixed(4)})`;
+    if (z !== this.z) st.zIndex = this.z = z; o = o >= .995 ? 1 : Math.round(o * 100) / 100; if (o !== this.o) st.opacity = this.o = o;
   }
 }
 let cakes = [];         // всё, что крутится на рулетке раздела
@@ -93,88 +106,111 @@ let variants = [];      // варианты открытой карточки (�
 
 /* ---------- фон ---------- */
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const metaTint = document.querySelector("meta[name=theme-color]"); let TINT = [], lastTint = "", lastRGB = [240, 185, 180], fade = null;
+const metaTint = document.querySelector("meta[name=theme-color]"), [bgA, bgB, bgC] = $$("#bg i"); let TINT = [], bgI = null, bgO = -1;
+const css = c => `rgb(${c.map(Math.round).join(",")})`;
+const tintNow = () => { const a = Math.floor(pos.v), t = pos.v - a, e = t * t * (3 - 2 * t); return TINT[mod(a, N)].map((v, i) => mix(v, TINT[mod(a + 1, N)][i], e)); };
 function paint() {
-  const a = Math.floor(pos.v), t = pos.v - a, A = TINT[mod(a, N)], B = TINT[mod(a + 1, N)], e = t * t * (3 - 2 * t);
-  let c = A.map((v, i) => mix(v, B[i], e));
-  if (fade) { const k = clamp((performance.now() - fade.t) / 450, 0, 1); c = c.map((v, i) => mix(fade.from[i], v, k)); if (k === 1) fade = null; }
-  lastRGB = c; const s = `rgb(${c.map(Math.round).join(",")})`;
-  if (s !== lastTint) { document.documentElement.style.setProperty("--tint", lastTint = s); if (!pos.busy) metaTint.content = s; }
+  const a = Math.floor(pos.v), t = pos.v - a, e = Math.round(t * t * (3 - 2 * t) * 200) / 200;
+  if (a !== bgI) { bgI = a; bgA.style.backgroundColor = css(TINT[mod(a, N)]); bgB.style.backgroundColor = css(TINT[mod(a + 1, N)]); }
+  if (e !== bgO) bgB.style.opacity = bgO = e;
 }
+/* цвет панели и адресной строки меняем один раз, а не каждый кадр */
+let tintKey = "";
+function settleTint(c = TINT[mod(Math.round(pos.to), N)]) { const s = css(c); if (s === tintKey) return; tintKey = s; document.documentElement.style.setProperty("--tint", s); metaTint.content = s; }
 
 /* ---------- кадр ---------- */
 let raf = 0, last = 0;
 function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
 function frame(t) {
-  const dt = Math.min(.05, last ? (t - last) / 1000 : .016); last = t;
-  const S = [open, ring, size]; if (!free) S.push(pos);
-  for (let i = 0, n = Math.ceil(dt / .008); i < n; i++) S.forEach(s => calm ? s.jump(s.to) : s.step(dt / n));
+  const dt = Math.min(.05, last ? (t - last) / 1000 : .016), n = Math.ceil(dt / .008), h = dt / n; last = t;
+  if (calm) { open.jump(open.to); ring.jump(ring.to); size.jump(size.to); if (!free && !hold) pos.jump(pos.to); }
+  else for (let i = 0; i < n; i++) { if (open.busy) open.step(h); if (ring.busy) ring.step(h); if (size.busy) size.step(h); if (!free && !hold && pos.busy) pos.step(h); }
   draw();
-  if (free || fade || S.some(s => s.busy) || (drag && drag.moved)) raf = requestAnimationFrame(frame); else { raf = 0; if (!open.to && opened) finishClose(); }
+  if (free || open.busy || ring.busy || size.busy || (!hold && pos.busy) || (drag && drag.moved)) raf = requestAnimationFrame(frame); else { raf = 0; if (!open.to && opened) finishClose(); if (!hold) { settleTint(); announce(); rest(); } }
 }
+const QA = {}, QB = {};
 function draw() {
-  const o = clamp(open.v, 0, 1.06), lean = clamp(pos.s * .9, -9, 9), scroll = phone ? $("detail").scrollTop * .55 : 0, K = opened && opened.kind;
-  cakes.forEach((sp, i) => {
+  const o = clamp(open.v, 0, 1.06), lean = clamp(pos.s * .9, -9, 9), K = opened && opened.kind;
+  if (!hold) for (let i = 0; i < cakes.length; i++) {
     const d = mod(i - pos.v + N / 2, N) - N / 2, mine = opened && i === opened.i, seated = opened && (K === "set" ? i < opened.M : mine && K !== "piece");
-    let [x, y, s, r] = path(clamp(d * (mine || seated ? 1 : 1 + o * .8), -4, 4));
-    x *= VW; y *= VH; s *= L.home; r += lean * (1 - o);
-    let z = 30 - Math.round(Math.abs(d) * 4), a = clamp(Math.min(4, N / 2) - Math.abs(d), 0, 1);
+    let a = clamp(Math.min(4, N / 2) - Math.abs(d), 0, 1); if (!seated && !mine) a *= clamp(1 - o * 1.7, 0, 1);
+    if (a <= .01 && !seated) { cakes[i].put(0, 0, 0, 0, 0, 0); continue; }
+    path(clamp(d * (mine || seated ? 1 : 1 + o * .8), -4, 4));
+    let x = PT[0] * VW, y = PT[1] * VH, s = PT[2] * L.home, r = PT[3] + lean * (1 - o), z = 30 - Math.round(Math.abs(d) * 4);
     if (seated) {
-      const q = seat(K === "set" ? i : opened.home), f = clamp(o, 0, 1);
-      x = mix(x, q.x, o); y = mix(y, q.y - scroll * o, o); s = mix(s, q.s * q.grow, o); r *= 1 - o; z = o > .5 ? q.z : K === "set" ? z : 40; a = Math.max(a, f);
-    } else if (mine) { x = mix(x, L.cx, o); y = mix(y, L.cy - scroll, o); s = mix(s, L.S * .7, o); a = clamp(1 - o * 1.5, 0, 1); }
-    else a *= clamp(1 - o * 1.7, 0, 1);
-    sp.put(x, y, s, r, z, a);
-  });
-  for (const v of variants) {     // остальные варианты выезжают из-за главного
-    const q = seat(v.idx, (1 - o) * 1.3), k = clamp(o * 1.15 - .1, 0, 1), f = seat(opened.home);
-    v.put(mix(f.x, q.x, k), mix(f.y, q.y, k) - scroll, q.s * q.grow * mix(.45, 1, k), 0, q.z, clamp(o * 2.4 - .5, 0, 1));
+      const q = seat(K === "set" ? i : opened.home, 0, QA);
+      x = mix(x, q.x, o); y = mix(y, q.y, o); s = mix(s, q.s * q.grow, o); r *= 1 - o; z = o > .5 ? q.z : K === "set" ? z : 40; a = Math.max(a, clamp(o, 0, 1));
+    } else if (mine) { x = mix(x, L.cx, o); y = mix(y, L.cy, o); s = mix(s, L.S * .7, o); a = clamp(1 - o * 1.5, 0, 1); }
+    cakes[i].put(x, y, s, r, z, a);
   }
-  deco(scroll, o); paint();
-  const bx = `${(tape.clientWidth / 2 - pos.v * 72).toFixed(1)}px`; tape.style.backgroundPositionX = `${bx},${bx}`;
+  if (variants.length) { const k = clamp(o * 1.15 - .1, 0, 1), a = clamp(o * 2.4 - .5, 0, 1), f = seat(opened.home, 0, QB);      // остальные варианты выезжают из-за главного
+    for (const v of variants) { const q = seat(v.idx, (1 - o) * 1.3, QA); v.put(mix(f.x, q.x, k), mix(f.y, q.y, k), q.s * q.grow * mix(.45, 1, k), 0, q.z, a); } }
+  if (opened) deco(o); paint();
+  if (o < .99) { const x = mod(L.tape / 2 - pos.v * 72, 72); ticks.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; }
   const n = mod(Math.round(pos.v), N); if (n !== cur) setCur(n);
 }
 /* место варианта idx на поворотном круге */
-function seat(idx, extra = 0) {
+function seat(idx, extra, q) {
   const M = opened.M, a = (idx - ring.v + extra) * TAU / M, depth = (Math.cos(a) + 1) / 2;
-  const s = .25 + .75 * Math.pow(depth, M > 4 ? 3.6 : 2.4);
-  return { x: L.cx + Math.sin(a) * L.rx, y: L.cy - L.up * Math.pow(1 - depth, 1.5), s: s * L.S * 1.06, grow: mix(1, size.v, depth * depth), z: 20 + Math.round(depth * 30), depth };
+  q.x = L.cx + Math.sin(a) * L.rx; q.y = L.cy - L.up * Math.pow(1 - depth, 1.5); q.s = (.25 + .75 * Math.pow(depth, M > 4 ? 3.6 : 2.4)) * L.S * 1.06;
+  q.grow = mix(1, size.v, depth * depth); q.z = 20 + Math.round(depth * 30); return q;
 }
 
 /* ---------- первый экран ---------- */
-const tape = $("tape");
-function setCur(n) {
-  cur = n; const it = items[n], h = $("h-name");
-  const words = it.name.replace(/(^| )(\S) /g, "$1$2 ").split(" ");      // предлог не отрываем от слова
-  if (h.dataset.t !== it.name || calm) {
-    h.dataset.t = it.name; h.style.setProperty("--fit", Math.min(1, 8.4 / Math.max(...words.map(w => w.length))).toFixed(3));
-    h.innerHTML = words.map(w => `<span><i>${esc(w)}</i></span>`).join(" ");
-    if (!calm) h.querySelectorAll("i").forEach((e, k) => e.animate([{ transform: "translateY(105%)" }, { transform: "none" }], { duration: 420, delay: k * 45, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
-  }
-  $("h-price").innerHTML = it.price(); $("h-open").textContent = it.open; $("h-count").textContent = `${n + 1} из ${N}`;
-  tape.setAttribute("aria-valuenow", n + 1); tape.setAttribute("aria-valuetext", it.name);
-  $$("#grid button").forEach((b, i) => b.setAttribute("aria-current", i === n));
-  cakes.forEach((s, i) => s.el.classList.toggle("on", i === n));
+/* названия всех позиций раздела лежат готовыми, при смене только переключаем видимость */
+let names = [], tall = [];
+function buildNames() {
+  $("names").innerHTML = items.map(it => {
+    const words = it.name.replace(/(^| )(\S) /g, "$1$2\u00a0").split(" "), fit = Math.min(1, 8.4 / Math.max(...words.map(w => w.length))).toFixed(3);      // предлог не отрываем от слова
+    return `<div class="nm"><div class="big" style="--fit:${fit}">${words.map(w => `<span><i>${esc(w)}</i></span>`).join(" ")}</div><p class="price">${it.price()}</p></div>`; }).join("");
+  names = [...$("names").children]; measure();
 }
+function measure() { tall = phone ? [] : names.map(e => e.offsetHeight); if (cur >= 0) placeBtn(); }
+function placeBtn() { $("h-open").style.transform = phone || !tall.length ? "" : `translate3d(0,${tall[cur]}px,0)`; }
+const put = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+function setCur(n) {
+  const was = cur; cur = n;
+  if (cakes[was]) cakes[was].el.classList.remove("on"); if (cakes[n]) cakes[n].el.classList.add("on");
+  if (names[was]) names[was].classList.remove("now"); names[n].classList.add("now");
+  if (!calm && Math.abs(pos.s) < 5) names[n].querySelectorAll("i").forEach((e, k) => e.animate([{ transform: "translateY(115%)" }, { transform: "none" }], { duration: 420, delay: k * 45, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
+  put($("h-open"), items[n].open); put($("h-count"), `${n + 1} из ${N}`); placeBtn();
+  if (!phone) { const g = $("grid"), p = g.querySelector("[aria-current=true]"); if (p) p.setAttribute("aria-current", false); if (g.children[n]) g.children[n].setAttribute("aria-current", true); }
+}
+/* для экранного диктора: один раз, когда рулетка остановилась */
+function announce() { put($("h-name"), items[cur].name); tape.setAttribute("aria-valuenow", cur + 1); tape.setAttribute("aria-valuetext", items[cur].name); }
 const near = i => pos.to + mod(i - pos.to + N / 2, N) - N / 2;
 const centre = () => mod(Math.round(pos.to), N);
 const go = to => { free = false; pos.to = Math.round(to); wake(); };
 $("grid").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(near(+b.dataset.i)); });
 $("h-open").addEventListener("click", () => openItem(centre()));
 
+/* в простое заранее раскодируем то, что понадобится при открытии, и соседние разделы */
+const warm = new Map(); let restT = 0, saver = navigator.connection && navigator.connection.saveData;
+function heat(f) { if (warm.has(f)) return; const i = new Image(); i.decoding = "async"; i.src = src(f); warm.set(f, i); if (i.decode) i.decode().catch(() => {}); if (warm.size > 26) warm.delete(warm.keys().next().value); }
+const filesOf = it => it.kind === "cake" ? SHAPES.map(s => `${it.c.slug}-${s.key}`) : it.kind === "bento" ? COLORS.map(s => `${BENTO[it.size].key}-${s.key}`) : [];
+function rest() {
+  clearTimeout(restT); if (opened || saver) return; const idle = window.requestIdleCallback || (f => setTimeout(f, 1));
+  restT = setTimeout(() => idle(() => { if (opened || free) return; const i = centre(); filesOf(items[i]).forEach(heat); rehearse(i);
+    restT = setTimeout(() => idle(() => { if (!opened) for (const k in SECTIONS) if (k !== sec) SECTIONS[k].forEach(i => heat(i.file)); }), 1800); }), 260);
+}
+
 /* раздел: старые картинки уезжают, новые вкатываются */
 function showSection(name, at, quiet) {
-  if (inside()) { document.body.classList.remove("is-open"); $("detail").inert = true; $("home").inert = false; open.jump(0); }
+  if (inside()) { document.body.classList.remove("is-open"); open.jump(0); }
   if (opened) finishClose();
   if (name === sec && cakes.length && at === undefined) return;
+  const old = cakes.length ? tintNow() : null;
   cakes.forEach(s => { if (calm || quiet) return s.el.remove(); s.el.animate([{ translate: "0 0", opacity: 1 }, { translate: "-26vw 14vh", opacity: 0 }], { duration: 300, easing: "ease-in", fill: "forwards" }).onfinish = () => s.el.remove(); });
-  sec = name; items = SECTIONS[name]; N = items.length; TINT = items.map(i => rgb(i.tint)); cur = -1; free = false; $("h-name").dataset.t = "";
-  if (!quiet) fade = { from: lastRGB, t: performance.now() };
-  cakes = items.map(i => new Sprite(i.file));
+  sec = name; items = SECTIONS[name]; N = items.length; TINT = items.map(i => rgb(i.tint)); cur = -1; free = false; buildNames();
+  if (!quiet && !calm && bgI !== null) { bgC.style.backgroundColor = css(old); bgC.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: "ease-out" }); }
+  const s = at === undefined ? START[name] : at; bgI = null; pos.jump(s); if (!calm && at === undefined) pos.v = s - Math.min(4.2, N / 2 + .6);
+  const far = i => Math.abs(mod(i - s + N / 2, N) - N / 2); cakes = items.map((it, i) => new Sprite(it.file, far(i) <= 2));
+  /* вкатываем, когда ближайшие картинки уже раскодированы: иначе телефон делает это прямо в кадре */
+  const mine = cakes; hold = true; Promise.race([Promise.all(mine.filter((_, i) => far(i) <= 2).map(c => c.wait)), new Promise(r => setTimeout(r, 900))]).then(() => { if (mine === cakes) { hold = false; wake(); } });
   $("grid").innerHTML = items.map((it, i) => `<button type="button" data-i="${i}" aria-label="${esc(it.name)}"><img src="${thumb(it.file)}" alt="" loading="lazy"></button>`).join("");
   $("grid").style.setProperty("--cols", Math.min(5, N <= 6 ? 3 : 5)); tape.setAttribute("aria-valuemax", N);
   $$("#tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.sec === name ? "page" : "false"));
-  const s = at === undefined ? START[name] : at; pos.jump(s); if (!calm && at === undefined) pos.v = s - Math.min(4.2, N / 2 + .6); wake();
+  settleTint(TINT[mod(s, N)]); wake();
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const was = inside(); if (b.dataset.sec === sec && !was) return;
   showSection(b.dataset.sec, b.dataset.sec === sec ? centre() : undefined); history[was ? "pushState" : "replaceState"]({ sec }, "", sec === "cakes" ? location.pathname : "#" + sec); });
@@ -221,7 +257,7 @@ bindDrag(stage, () => inside() ? null : pos, () => VW * (phone ? .5 : .27), g =>
 bindDrag(tape, () => pos, () => 72, (g, e) => { const r = tape.getBoundingClientRect(); go(pos.v + (e.clientX - r.left - r.width / 2) / 72); });
 bindDrag($("turn"), () => opened && opened.M ? ring : null, () => L.rx * 1.1, (g, e) => {      // нажали на боковой вариант: он выходит вперёд
   let best = null; const all = opened.kind === "set" ? cakes.slice(0, opened.M).map((s, i) => [s, i]) : [...variants.map(v => [v, v.idx]), [cakes[opened.i], opened.home]];
-  for (const [v, i] of all) { const w = v.w * v.s / 2, h = v.h * v.s / 2; if (Math.abs(e.clientX - v.x) < w && Math.abs(e.clientY - v.y) < h && (!best || +v.el.style.zIndex > +best[0].el.style.zIndex)) best = [v, i]; }
+  for (const [v, i] of all) { const w = v.w * v.s / 2, h = v.h * v.s / 2; if (Math.abs(e.clientX - v.x) < w && Math.abs(e.clientY + sy - v.y) < h && (!best || +v.el.style.zIndex > +best[0].el.style.zIndex)) best = [v, i]; }
   if (best) turnTo(nearRing(best[1]));
 });
 let wheelSum = 0, wheelT = 0;
@@ -243,7 +279,7 @@ addEventListener("keydown", e => {
 /* ---------- карточка изнутри ---------- */
 const btns = (list, f) => list.map(f).join("");
 $("addons").innerHTML = btns(ADDONS, (a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><img src="img/bits/${a.key}.webp" alt=""><b>${a.name}</b><span>${a.amount}</span><span>+${money(a.price)}</span></button>`);
-const pic = (d, i) => `<button type="button" data-i="${i}" aria-pressed="false"><img src="img/decor/${d.photo}.jpg" alt="" loading="lazy">${d.name}</button>`;
+const pic = (d, i) => `<button type="button" data-i="${i}" aria-pressed="false"><img src="img/decor/${d.photo}.jpg" alt="" loading="lazy" decoding="async">${d.name}</button>`;
 $("toppers").innerHTML = btns(TOPPERS, pic); $("candles").innerHTML = btns(CANDLES, pic);
 $("w-off").textContent = CAKE_OFF && `скидка ${CAKE_OFF}`; $("w-off").hidden = !CAKE_OFF;
 $("rows").innerHTML = btns(PIECES, p => `<div class="row"><img src="img/bits/${p.key}.webp" alt=""><div><b>${p.name}</b><span>${money(p.price)} за штуку</span></div>
@@ -265,38 +301,50 @@ function segSet(id, i) {
 const nearRing = i => ring.to + mod(i - ring.to + opened.M / 2, opened.M) - opened.M / 2;
 function turnTo(to) {
   ring.to = to; st.sel = mod(to, opened.M); st.own = false;
-  if (opened.kind === "set") { opened.i = st.sel; opened.it = items[st.sel]; pos.to = near(st.sel); info(); history.replaceState({ item: opened.it.id }, "", "#" + opened.it.id); }
+  if (opened.kind === "set") { opened.i = st.sel; opened.it = items[st.sel]; pos.to = near(st.sel); settleTint(); info(); history.replaceState({ item: opened.it.id }, "", "#" + opened.it.id); }
   sync(); wake();
 }
 const bentoScale = s => s ? 1.02 : .92;
 const weightScale = w => .80 + .052 * w;
-function openItem(i, push = true) {
-  if (inside()) return; if (opened) finishClose(); free = false; pos.to = near(i);
-  const it = items[i], c = it.c, K = it.kind; let files = null;
-  opened = { i, it, kind: K, M: { cake: 4, set: SETS.length, bento: COLORS.length, piece: 0 }[K], home: 0 };
-  st = { sel: 0, other: false, own: false };
-  if (K === "cake") { opened.home = shapeIdx(c.shape); files = SHAPES.map(s => `${c.slug}-${s.key}`); Object.assign(st, { weight: c.weight, add: new Set(), top: null, can: null }); size.jump(weightScale(c.weight));
-    const ws = weightsOf(c); seg("weights", ws.map(w => `${String(w).replace(".", ",")} кг`), n => { st.weight = ws[n]; size.to = weightScale(st.weight); size.s += .4; sync(); wake(); }); }
-  if (K === "set") { opened.home = i; st.qty = 1; size.jump(.94); }
-  if (K === "bento") { opened.home = colorIdx(it.color); files = COLORS.map(s => `${BENTO[it.size].key}-${s.key}`); Object.assign(st, { size: it.size, text: "", fill: -1 }); size.jump(bentoScale(it.size)); $("words").value = "";
-    document.fonts.load("40px Pacifico", "Аяқ").then(() => { if (opened && opened.kind === "bento") { live.text = ""; renderDeco(); } });
+/* что выбрано в карточке, пока человек ничего не трогал */
+function state(i) {
+  const it = items[i], K = it.kind, c = it.c; opened = { i, it, kind: K, M: { cake: 4, set: SETS.length, bento: COLORS.length, piece: 0 }[K], home: K === "cake" ? shapeIdx(c.shape) : K === "bento" ? colorIdx(it.color) : K === "set" ? i : 0 };
+  st = { sel: opened.home, other: false, own: false };
+  if (K === "cake") Object.assign(st, { weight: c.weight, add: new Set(), top: null, can: null });
+  if (K === "set") st.qty = 1;
+  if (K === "bento") Object.assign(st, { size: it.size, text: "", fill: -1 });
+  if (K === "piece") Object.assign(st, { dark: 5, white: 5 });
+}
+/* разметка карточки под этот товар */
+function dress() {
+  const { it, kind: K } = opened, c = it.c;
+  if (K === "cake") { const ws = weightsOf(c); seg("weights", ws.map(w => `${String(w).replace(".", ",")} кг`), n => { st.weight = ws[n]; size.to = weightScale(st.weight); size.s += .4; sync(); wake(); }); }
+  if (K === "bento") { $("words").value = "";
     seg("sizes", BENTO.map(b => `${b.grams}<small>${money(b.price)}</small>`), n => { if (n === st.size) return; st.size = n; size.to = bentoScale(n); size.s += n ? 1 : -1; [...variants, cakes[opened.i]].forEach(v => v.set(`${BENTO[n].key}-${COLORS[v.idx ?? opened.home].key}`)); info(); sync(); wake(); });
     seg("fills", FILLINGS, n => { st.fill = st.fill === n ? -1 : n; sync(); }); }
-  if (K === "piece") { Object.assign(st, { dark: 5, white: 5 }); size.jump(1); }
-  ring.jump(st.sel = opened.home);
-  if (files) files.forEach((f, idx) => { if (idx !== opened.home) { const v = new Sprite(f); v.idx = idx; variants.push(v); } });
-  chips(files); info();
+  const files = filesOf(it); chips(files.length ? files : null); info();
   $$("[data-for]").forEach(e => e.hidden = e.dataset.for !== K); $("other").hidden = K !== "cake" && K !== "bento";
   $("other").textContent = K === "bento" ? "Нужен свой рисунок, обсудим в чате" : "Нужен другой декор, обсудим в чате";
-  $("detail").scrollTop = 0; $("scroll").scrollTop = 0; $("sum").val = 0;
-  document.body.classList.add("is-open"); $("detail").inert = false; $("home").inert = true;
-  open.to = 1; sync(); wake(); setTimeout(() => { if (inside()) $(phone ? "close-top" : "close").focus({ preventScroll: true }); }, 60);
+  $("sum").val = 0; panel(); dressed = it.id;
+}
+/* панель собираем в простое, пока человек смотрит на рулетку: при нажатии останется только показать */
+let dressed = "";
+function rehearse(i) { if (opened || dressed === items[i].id) return; state(i); dress(); opened = st = null; }
+function openItem(i, push = true) {
+  if (inside()) return; if (opened) finishClose(); free = false; pos.to = near(i); state(i);
+  const { it, kind: K } = opened; if (dressed !== it.id) dress(); dressed = "";
+  size.jump(K === "cake" ? weightScale(it.c.weight) : K === "set" ? .94 : K === "bento" ? bentoScale(it.size) : 1); ring.jump(opened.home);
+  if (K === "bento") document.fonts.load("40px Pacifico", "Аяқ").then(() => { if (opened && opened.kind === "bento" && st.text) { live.text = ""; renderDeco(); } });
+  filesOf(it).forEach((f, idx) => { if (idx !== opened.home) { const v = new Sprite(f); v.idx = idx; variants.push(v); } });
+  if (scrolled) { sheet.scrollTop = 0; $("scroll").scrollTop = 0; scrolled = false; }
+  document.body.classList.add("is-open"); settleTint(); shift(0); open.to = 1; renderDeco(); wake();
+  setTimeout(() => { if (inside() && !document.activeElement.closest(".detail")) $(phone ? "close-top" : "close").focus({ preventScroll: true }); }, 1000);
   if (push) history.pushState({ item: it.id }, "", "#" + it.id);
 }
 /* маленькие кнопки под кругом */
 function chips(files) {
   const K = opened.kind, list = K === "cake" ? SHAPES : K === "bento" ? COLORS : K === "set" ? SETS : [];
-  $("shapes").innerHTML = list.map((s, i) => `<button type="button" data-i="${i}"><img src="${thumb(files ? files[i] : s.id)}" alt="">${s.name}</button>`).join("") +
+  $("shapes").innerHTML = list.map((s, i) => `<button type="button" data-i="${i}"><img src="${thumb(files ? files[i] : s.id)}" alt="" decoding="async">${s.name}</button>`).join("") +
     (K === "cake" ? `<button type="button" id="own"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 24c-3-8 5-16 12-13 5 2 8-2 11 2 4 6 1 16-7 18-7 2-13 0-16-7z" stroke-dasharray="4 4"/></svg>Своя форма</button>` : "");
 }
 /* название, текст и факты */
@@ -313,17 +361,21 @@ function info() {
 }
 function closeItem(pop) {
   if (!inside()) return; if (!pop && history.state && history.state.item) return history.back();
-  document.body.classList.remove("is-open"); $("detail").inert = true; $("home").inert = false;
+  document.body.classList.remove("is-open");
   if (opened.kind !== "set" && opened.M) ring.to = nearRing(opened.home);
   size.to = 1; if (opened.kind === "bento") cakes[opened.i].set(opened.it.file);
-  strip(); open.to = 0; wake(); $("h-open").focus({ preventScroll: true });
+  strip(); shift(0, true); open.to = 0; wake(); setTimeout(() => { if (!inside() && document.activeElement === document.body) $("h-open").focus({ preventScroll: true }); }, 1000);
 }
 function finishClose() { strip(); variants.forEach(v => v.el.remove()); variants = []; if (opened && opened.kind === "bento") cakes[opened.i].set(opened.it.file); opened = null; st = null; }
 $("close").addEventListener("click", () => closeItem()); $("close-top").addEventListener("click", () => closeItem());
 $("brand").addEventListener("click", e => { e.preventDefault(); if (inside()) return closeItem(); if (sec !== "cakes") { showSection("cakes"); history.replaceState({ sec }, "", location.pathname); } });
 const find = id => { for (const k in SECTIONS) { const i = SECTIONS[k].findIndex(x => x.id === id); if (i >= 0) return [k, i]; } return null; };
 addEventListener("popstate", e => { const s = e.state || {}; if (!s.item) { if (inside()) closeItem(true); if (s.sec && s.sec !== sec) showSection(s.sec); return; } const f = find(s.item); if (f && !inside()) { if (f[0] !== sec) showSection(f[0], f[1], true); openItem(f[1], false); } });
-$("detail").addEventListener("scroll", () => phone && wake(), { passive: true });
+/* прокрутка карточки на телефоне: сдвигаем всю сцену одним слоем, а не каждую картинку */
+let sy = 0, sraf = 0, scrolled = false;
+function shift(y, smooth) { sy = y; stage.style.transition = smooth ? "transform .4s cubic-bezier(.2,.8,.2,1)" : ""; stage.style.transform = y ? `translate3d(0,${-y}px,0)` : ""; }
+const sheet = $("detail"); $("scroll").addEventListener("scroll", () => { scrolled = true; }, { passive: true });
+sheet.addEventListener("scroll", () => { scrolled = true; if (phone && inside() && !sraf) sraf = requestAnimationFrame(() => { sraf = 0; if (inside()) shift(Math.min(Math.round(sheet.scrollTop), VH)); }); }, { passive: true });
 
 $("shapes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.id === "own") { st.own = !st.own; return sync(); } turnTo(nearRing(+b.dataset.i)); });
 $("addons").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const i = +b.dataset.i; st.add.has(i) ? st.add.delete(i) : st.add.add(i); sync(); });
@@ -362,7 +414,8 @@ function line(o) {
       (o.can !== null ? `🕯️ Свечи: ${CANDLES[o.can].msg} (бесплатно)\n` : "") + (o.other ? `✨ Другой декор: обсудим\n` : "") + (o.own ? "" : `📷 Фото: ${photo}\n`) };
 }
 
-function sync() {
+function sync() { panel(); renderDeco(); }
+function panel() {
   const K = opened.kind, chip = $$("#shapes [data-i]"), press = (id, f) => $(id).querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", f(i)));
   chip.forEach((b, i) => b.setAttribute("aria-pressed", i === st.sel && !st.own)); if ($("own")) $("own").setAttribute("aria-pressed", st.own);
   $("other").setAttribute("aria-pressed", st.other);
@@ -371,7 +424,7 @@ function sync() {
   if (K === "set") { const b = $("qty").querySelectorAll("button"); $("qty").querySelector("output").textContent = st.qty; b[0].disabled = st.qty < 2; b[1].disabled = st.qty > 19; }
   if (K === "piece") { const n = st.dark + st.white; $$("#rows .row").forEach((r, i) => { const k = PIECES[i].key, b = r.querySelectorAll("button"); r.querySelector("output").textContent = st[k]; b[0].disabled = !st[k]; b[1].disabled = n >= PIECE_MAX; }); }
   const l = line(snapshot()); count($("sum"), l.price); $("sum-old").textContent = l.old ? money(l.old) : ""; $("sum-note").textContent = l.price ? l.short : "Нажмите плюс у белого или тёмного";
-  addBtn.disabled = !l.price; resetAdd(); renderDeco();
+  addBtn.disabled = !l.price; resetAdd();
 }
 function count(el, to) {      // цифры докручиваются до новой суммы
   const from = el.val || to, t0 = performance.now(); el.val = to; cancelAnimationFrame(el.raf);
@@ -410,6 +463,7 @@ const ICING = [{ x: 268, y: 400, w: 150, h: 96, r: -8 }, { x: 366, y: 252, w: 52
 const live = { bits: new Map(), card: null, can: null, text: "" };
 const drop = e => { if (calm) return e.remove(); e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }).onfinish = () => e.remove(); };
 const all = () => [...variants, cakes[opened.i]];
+const front = v => (v.idx ?? opened.home) === st.sel;      // огоньки шевелятся только у переднего торта
 function strip() {      // убрать весь декор
   live.bits.forEach(a => a.forEach(drop)); live.bits.clear(); if (live.card) drop(live.card); live.card = null; live.can = null; live.text = ""; berries.forEach(drop); berries = [];
   $$(".candle,.icing").forEach(e => e.remove());
@@ -417,14 +471,15 @@ function strip() {      // убрать весь декор
 function renderDeco() {
   const K = opened.kind, want = K === "cake" ? [...st.add].map(k => ADDONS[k].key) : K === "bento" ? KIT[st.size] : [];
   want.forEach(key => { if (live.bits.has(key)) return; live.bits.set(key, BITS[key].map(([x, y, w, r], i) => {
-    const e = document.createElement("div"); e.className = "bit"; e.at = [x, y, w]; const g = new Image(); g.src = `img/bits/${key}.webp`; g.onload = wake; g.style.transform = `rotate(${r}deg)`; e.append(g); box.append(e); fall(g, r, i * 60 + (K === "bento" ? 240 : 0)); return e; })); });
+    const e = document.createElement("div"); e.className = "bit"; e.at = [x, y, w]; const g = new Image(); g.src = `img/bits/${key}.webp`; g.onload = () => { decoDirty = true; wake(); }; g.style.transform = `rotate(${r}deg)`; e.append(g); box.append(e); fall(g, r, i * 60 + (K === "bento" ? 240 : 0)); return e; })); });
   live.bits.forEach((a, key) => { if (!want.includes(key)) { live.bits.delete(key); a.forEach(drop); } });
   const t = K === "cake" ? st.top : null; if ((live.card ? live.card.k : null) !== t) { if (live.card) { drop(live.card); live.card = null; }
     if (t !== null) { const e = document.createElement("div"); e.className = "card"; e.k = t; e.innerHTML = `<img src="img/decor/${TOPPERS[t].photo}.jpg" alt="">`; box.append(e); live.card = e; if (!calm) e.animate([{ opacity: 0, marginTop: "40px" }, { opacity: 1, marginTop: 0 }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" }); } }
   if (K === "cake" && live.can !== st.can) { live.can = st.can; $$(".candle").forEach(e => e.remove()); if (st.can !== null) all().forEach(candles); }
   if (K === "bento") { const key = st.size + "|" + st.text.trim(); if (live.text !== key) { live.text = key; $$(".icing").forEach(e => e.remove()); if (st.text.trim()) all().forEach(icing); } }
   if (K === "piece") pile();
-  wake();
+  if (K !== "set") all().forEach(v => v.el.classList.toggle("front", front(v)));
+  decoDirty = true; wake();
 }
 function fall(g, r, delay) {
   if (!calm) g.animate([{ transform: `translateY(-${VH * .6}px) rotate(${r - 200}deg)`, easing: "cubic-bezier(.5,0,.9,.6)" }, { transform: `translateY(0) rotate(${r - 20}deg)`, offset: .55, easing: "cubic-bezier(.1,.6,.4,1)" }, { transform: `translateY(-26px) rotate(${r - 8}deg)`, offset: .74, easing: "cubic-bezier(.6,0,.9,.6)" }, { transform: `translateY(0) rotate(${r}deg)` }], { duration: 720, delay, fill: "backwards" });
@@ -433,8 +488,8 @@ function candles(v) {
   const c = opened.it.c, key = v.file.slice(c.slug.length + 1), at = (CANDLE_SPOT[c.slug] || {})[key] || CANDLE_AT[key], set = CANDLES[st.can].set, n = 5, H = .30 / v.n, W = H * .062;
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1) - .5, e = document.createElement("div"); e.className = "candle"; const x = PAD.L + v.w * (at[0] + t * at[2]), y = PAD.T + v.h * (at[1] + (at[3] || 0) * t - .05 * (1 - 4 * t * t));
-    e.style.cssText = `left:${x - W / 2}px;top:${y - H}px;width:${W}px;height:${H}px;transform:rotate(${t * 7}deg)`; e.innerHTML = `<img src="img/bits/${set[i % set.length]}.webp" alt="">`; v.el.append(e);
-    if (!calm) e.animate([{ opacity: 0, translate: `0 ${-H * .7}px` }, { opacity: 1, translate: "0 0" }], { duration: 420, delay: i * 50, easing: "cubic-bezier(.3,1.3,.5,1)", fill: "backwards" });
+    e.style.cssText = `left:${x - W / 2}px;top:${y - H}px;width:${W}px;height:${H}px;transform:rotate(${t * 7}deg)`; e.innerHTML = `<img src="img/bits/${set[i % set.length]}.webp" alt="">`; v.over().append(e);
+    if (!calm && front(v)) e.animate([{ opacity: 0, translate: `0 ${-H * .7}px` }, { opacity: 1, translate: "0 0" }], { duration: 420, delay: i * 50, easing: "cubic-bezier(.3,1.3,.5,1)", fill: "backwards" });
   }
 }
 /* надпись кремом: подбираем переносы так, чтобы буквы были как можно крупнее */
@@ -446,7 +501,7 @@ function icing(v) {
     for (const c of cuts) { const ls = [0, ...c].map((a, i) => words.slice(a, c[i] ?? words.length).join(" ")), w = Math.max(...ls.map(l => pen.measureText(l).width)), s = Math.min(A.w / w * 100, A.h / (n * 1.2)); if (s > best.s) best = { s, ls }; }
   }
   const e = document.createElement("div"); e.className = "icing"; e.style.cssText = `left:${PAD.L + A.x}px;top:${PAD.T + A.y}px;font-size:${Math.min(best.s, st.size ? 92 : 40).toFixed(1)}px;transform:translate(-50%,-50%) scaleY(.8) rotate(${A.r}deg)`;
-  e.innerHTML = best.ls.map(esc).join("<br>"); v.el.append(e);
+  e.innerHTML = best.ls.map(esc).join("<br>"); v.over().append(e);
 }
 /* ягоды поштучно: раскладываются рядами, размер подстраивается под количество */
 let berries = [];
@@ -462,13 +517,16 @@ function pile() {
     const row = Math.floor(i / best.c), col = i % best.c, len = Math.min(best.c, n - row * best.c), s = best.s;
     e.q = { x: L.cx + (col - (len - 1) / 2) * s * .84 + (row % 2 ? s * .16 : -s * .16) * (best.r > 1 ? 1 : 0), y: (phone ? 64 + H / 2 : L.cy) + (row - (best.r - 1) / 2) * s * .74, s, z: row * 10 + col % 10 }; next.push(e);
   });
-  [...pool.dark, ...pool.white].forEach(drop); berries = next; wake();
+  [...pool.dark, ...pool.white].forEach(drop); berries = next;
+  berries.forEach(e => { const q = e.q, w = q.s * (e.k === "dark" ? .88 : .70); e.style.width = w + "px"; e.style.transform = `translate(${q.x - w / 2}px,${q.y - q.s / 2}px)`; e.style.zIndex = q.z; }); wake();
 }
-function deco(scroll, o) {
-  if (!opened) return; const S = L.S * 1.06, g = size.v; box.style.opacity = clamp(o * 2 - 1, 0, 1); if (!box.childElementCount) return;
-  const X = L.cx, Y = L.cy - scroll;
-  live.bits.forEach(a => a.forEach(e => { const [x, y, w] = e.at, ar = e.firstChild.naturalWidth ? e.firstChild.naturalHeight / e.firstChild.naturalWidth : 1; e.style.width = w * S + "px"; e.style.transform = `translate(${X + x * S * mix(.9, 1, g) - w * S / 2}px,${Y + y * S * mix(.78, 1, g) - w * S * Math.max(ar, 1) / 2}px)`; e.style.zIndex = Math.round(y * 100); }));
-  berries.forEach(e => { const q = e.q, w = q.s * (e.k === "dark" ? .88 : .70); e.style.width = w + "px"; e.style.transform = `translate(${q.x - w / 2}px,${q.y - q.s / 2 - scroll}px)`; e.style.zIndex = q.z; });
+let boxO = -1, decoG = 0;
+function deco(o) {
+  const a = Math.round(clamp(o * 2 - 1, 0, 1) * 50) / 50; if (a !== boxO) box.style.opacity = boxO = a;
+  const g = size.v; if (!decoDirty && Math.abs(g - decoG) < .0005) return; decoDirty = false; decoG = g; if (!live.bits.size && !live.card) return;
+  const S = L.S * 1.06, X = L.cx, Y = L.cy;
+  live.bits.forEach(b => b.forEach(e => { const [x, y, w] = e.at, i = e.firstChild, ar = i.naturalWidth ? i.naturalHeight / i.naturalWidth : 1, W = w * S; if (e.W !== W) { e.W = W; e.style.width = W + "px"; e.style.zIndex = Math.round(y * 100); }
+    e.style.transform = `translate(${(X + x * S * mix(.9, 1, g) - W / 2).toFixed(1)}px,${(Y + y * S * mix(.78, 1, g) - W * Math.max(ar, 1) / 2).toFixed(1)}px)`; }));
   if (live.card) live.card.style.transform = phone ? `translate(${VW - 108}px,${Y - L.up * .98}px) rotate(5deg)` : `translate(${X + S * .56}px,${Y - L.up * 1.02}px) rotate(5deg)`;
 }
 
@@ -507,7 +565,7 @@ $("order").addEventListener("click", e => { if (e.target === $("order")) $("orde
 
 /* ---------- старт ---------- */
 addEventListener("resize", layout);
-save(); layout();
+save(); layout(); document.fonts.ready.then(measure);
 const hash = decodeURIComponent(location.hash.slice(1)), hit = find(hash);
 if (hit) { showSection(hit[0], hit[1], true); history.replaceState({ sec }, "", sec === "cakes" ? location.pathname : "#" + sec); openItem(hit[1]); }
 else { showSection(SECTIONS[hash] ? hash : "cakes", undefined, true); history.replaceState({ sec }, "", location.href); }
