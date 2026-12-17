@@ -1,0 +1,81 @@
+/* Телефон: карточка листается снизу */
+@media (max-width: 900px) {
+	.detail {
+		display: block;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: none;
+		pointer-events: none;
+	}
+	.detail::-webkit-scrollbar {
+		display: none;
+	}
+	.is-open .detail {
+		pointer-events: auto;
+	}
+	.turn {
+		height: min(54dvh, 460px);
+		padding: 0 8px 8px;
+	}
+	.shapes {
+		flex-wrap: nowrap;
+		gap: 0;
+		width: 100%;
+		justify-content: safe center;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.shapes button {
+		flex: 1 0 auto;
+		width: auto;
+		min-height: 76px;
+		font-size: 12px;
+		border-radius: 14px;
+		padding: 6px 5px 8px;
+	}
+	.shapes img {
+		max-width: 48px;
+		max-height: 38px;
+	}
+	.shapes svg {
+		width: 30px;
+		height: 30px;
+		margin-bottom: 4px;
+	}
+	.panel {
+		display: block;
+		background: var(--tint);
+		border-radius: 26px 26px 0 0;
+		min-height: 60dvh;
+		transform: translateY(40px);
+	}
+	.panel::before {
+		content: "";
+		position: absolute;
+		left: 50%;
+		top: 8px;
+		width: 44px;
+		height: 4px;
+		margin-left: -22px;
+		border-radius: 2px;
+		background: rgba(58, 8, 18, 0.22);
+	}
+	.scroll {
+		overflow: visible;
+		padding: 28px var(--gut) 0;
+		-webkit-mask: none;
+		mask: none;
+	}
+	.scroll > .close {
+		display: none;
+	}
+	.is-open .close-top {
+		display: inline-flex;
+	}
+	.is-open .top {
+		background: var(--tint);
+	}
+	.panel h2 {
+		font-size: min(14vw, 64px);
+	}
+}

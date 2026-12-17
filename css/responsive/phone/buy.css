@@ -1,0 +1,18 @@
+/* Телефон: нижняя полоса */
+@media (max-width: 900px) {
+	.buy {
+		position: sticky;
+		bottom: 0;
+		background: var(--tint);
+		border-top: 1px solid var(--line);
+		padding: 12px var(--gut) max(16px, env(safe-area-inset-bottom));
+		gap: 14px;
+	}
+	.sum b {
+		font-size: 34px;
+	}
+	.add {
+		min-width: 0;
+		padding: 0 22px;
+	}
+}

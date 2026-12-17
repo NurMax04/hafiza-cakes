@@ -1,0 +1,10 @@
+/* Телефон: фон */
+@media (max-width: 900px) {
+	.glow {
+		background: radial-gradient(
+			90vw 46vh at 50% 46%,
+			rgba(255, 255, 255, 0.5),
+			rgba(255, 255, 255, 0) 72%
+		);
+	}
+}

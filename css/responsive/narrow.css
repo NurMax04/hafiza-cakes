@@ -1,0 +1,9 @@
+/* Совсем узкий телефон */
+@media (max-width: 380px) {
+	.is-open .brand i {
+		display: none;
+	}
+	.right {
+		gap: 10px;
+	}
+}

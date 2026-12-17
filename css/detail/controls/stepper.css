@@ -1,0 +1,63 @@
+/* Строки со счётчиком + и − */
+.rows {
+	display: grid;
+	gap: 8px;
+	margin-top: 22px;
+}
+.row {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	background: var(--paper);
+	border-radius: 18px;
+	padding: 10px 12px;
+}
+.row img {
+	width: 54px;
+	height: 58px;
+	object-fit: contain;
+}
+.row > div:not(.step) {
+	flex: 1;
+	display: grid;
+	padding-left: 4px;
+}
+.row b {
+	font-weight: 600;
+}
+.row span {
+	font-size: 14px;
+	color: var(--ink-2);
+}
+.step {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+.step button {
+	width: 46px;
+	height: 46px;
+	border-radius: 50%;
+	font-size: 24px;
+	line-height: 1;
+	background: rgba(255, 255, 255, 0.6);
+	transition:
+		background 0.2s,
+		transform 0.15s;
+}
+.step button:hover {
+	background: #fff;
+}
+.step button:active {
+	transform: scale(0.92);
+}
+.step button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+.step output {
+	min-width: 40px;
+	text-align: center;
+	font-weight: 700;
+	font-size: 19px;
+}

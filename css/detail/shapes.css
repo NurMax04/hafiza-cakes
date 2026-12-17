@@ -1,0 +1,60 @@
+/* Поворотный круг: кнопки с вариантами под тортом */
+.turn {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	align-items: center;
+	padding: 0 12px clamp(18px, 3.4vh, 34px);
+}
+.turn-drag {
+	position: absolute;
+	inset: 0;
+	touch-action: pan-y;
+	cursor: grab;
+}
+.dragging .turn-drag {
+	cursor: grabbing;
+}
+.shapes {
+	position: relative;
+	display: flex;
+	gap: 4px;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+.shapes button {
+	width: 112px;
+	min-height: 92px;
+	border-radius: 16px;
+	font-size: 14px;
+	font-weight: 500;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+	padding: 8px 4px 10px;
+	transition: background 0.25s;
+}
+.shapes img {
+	max-width: 62px;
+	max-height: 50px;
+	transition: transform 0.35s var(--ease);
+}
+.shapes button:hover img {
+	transform: scale(1.08);
+}
+.shapes button[aria-pressed="true"] {
+	background: rgba(255, 255, 255, 0.62);
+}
+.shapes svg {
+	width: 40px;
+	height: 40px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	margin-bottom: 5px;
+}

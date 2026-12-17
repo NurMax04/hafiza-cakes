@@ -1,0 +1,58 @@
+/* Сцена: сюда JS кладёт картинки, положение каждой он считает сам */
+.stage {
+	position: fixed;
+	inset: 0;
+	z-index: 5;
+	overflow: hidden;
+	touch-action: pan-y;
+	contain: strict;
+}
+/* прокрутка карточки на телефоне сдвигает всю сцену, плавно при закрытии */
+.stage.glide {
+	transition: transform 0.4s var(--ease);
+}
+.cake {
+	position: absolute;
+	left: 0;
+	top: 0;
+	will-change: transform, opacity;
+	contain: layout style;
+	backface-visibility: hidden;
+	visibility: hidden; /* JS включает класс .vis, когда картинка на экране */
+	cursor: grab;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+.cake img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	-webkit-user-drag: none;
+}
+.cake.vis {
+	visibility: visible;
+}
+.cake.on {
+	cursor: pointer;
+}
+.over {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+	transform: scale(var(--f, 1)); /* --f = 1 / плотность пикселей, её ставит layout.js */
+	transform-origin: 0 0;
+}
+.dragging .cake {
+	cursor: grabbing;
+}
+.ghost {
+	position: fixed;
+	z-index: 40;
+	pointer-events: none;
+	left: 0;
+	top: 0;
+	transform-origin: 50% 50%;
+}

@@ -1,0 +1,33 @@
+/* Сброс браузерных стилей и фокус */
+* {
+	box-sizing: border-box;
+	margin: 0;
+}
+html {
+	height: 100%;
+	-webkit-text-size-adjust: 100%;
+}
+body {
+	height: 100dvh;
+	overflow: hidden;
+	background: var(--tint);
+	color: var(--ink);
+	font: 400 16px/1.45 var(--wide);
+	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: transparent;
+}
+button {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+a {
+	color: inherit;
+}
+:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 3px;
+}

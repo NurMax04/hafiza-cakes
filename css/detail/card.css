@@ -1,0 +1,23 @@
+/* Открытая карточка: каркас */
+.detail {
+	position: fixed;
+	inset: 0;
+	z-index: 12;
+	contain: layout style;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) clamp(400px, 34vw, 500px);
+	visibility: hidden;
+	opacity: 0;
+	transition:
+		opacity 0.35s,
+		visibility 0.35s;
+	pointer-events: none;
+}
+.is-open .detail {
+	visibility: visible;
+	opacity: 1;
+	transition-delay: 0.12s;
+}
+.is-open .detail > * {
+	pointer-events: auto;
+}

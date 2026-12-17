@@ -1,0 +1,12 @@
+/* Низкий широкий экран: всё плотнее */
+@media (min-width: 901px) and (max-height: 700px) {
+	.shapes button {
+		min-height: 76px;
+	}
+	.scroll {
+		padding-top: 72px;
+	}
+	h3 {
+		margin: 18px 0 8px;
+	}
+}

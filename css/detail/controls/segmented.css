@@ -1,0 +1,48 @@
+/* Переключатель с бегунком: вес, размер, начинка */
+.seg {
+	position: relative;
+	display: flex;
+	background: var(--paper);
+	border-radius: 16px;
+	padding: 4px;
+}
+.seg i {
+	position: absolute;
+	top: 4px;
+	bottom: 4px;
+	left: 4px;
+	width: calc((100% - 8px) / var(--n, 1));
+	transform: translateX(calc(var(--i, 0) * 100%));
+	border-radius: 12px;
+	background: var(--ink);
+	transition:
+		transform 0.45s var(--ease),
+		width 0.45s var(--ease),
+		opacity 0.2s;
+}
+.seg.nopick i {
+	opacity: 0;
+}
+.seg button {
+	position: relative;
+	flex: 1;
+	min-height: 52px;
+	font-weight: 600;
+	font-size: 17px;
+	line-height: 1.15;
+	transition: color 0.25s;
+}
+.seg button small {
+	display: block;
+	font-size: 13.5px;
+	font-weight: 400;
+	margin-top: 2px;
+}
+.seg.small button {
+	font-size: 15px;
+	min-height: 46px;
+	padding: 0 4px;
+}
+.seg button[aria-checked="true"] {
+	color: #fff;
+}

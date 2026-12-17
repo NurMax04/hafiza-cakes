@@ -1,0 +1,7 @@
+/* Телефон: карточка надписи */
+@media (max-width: 900px) {
+	.card {
+		width: 92px;
+		padding: 4px 4px 5px;
+	}
+}

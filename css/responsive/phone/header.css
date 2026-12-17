@@ -1,0 +1,40 @@
+/* Телефон: шапка */
+@media (max-width: 900px) {
+	.top {
+		padding: 8px var(--gut);
+		gap: 0 12px;
+		flex-wrap: wrap;
+	}
+	.brand {
+		gap: 9px;
+	}
+	.brand .lotus {
+		width: 44px;
+		height: 31px;
+	}
+	.brand b {
+		font-size: 27px;
+	}
+	.brand i {
+		font-size: 11px;
+	}
+	.right {
+		margin-left: auto;
+	}
+	.tabs {
+		order: 3;
+		width: 100%;
+		margin: 6px 0 0;
+	}
+	.tabs button {
+		flex: 1 1 auto;
+		padding: 0 10px;
+		min-height: 40px;
+	}
+	.tabs .wide {
+		display: none;
+	}
+	.is-open .tabs {
+		display: none;
+	}
+}

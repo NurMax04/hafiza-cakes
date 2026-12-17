@@ -1,0 +1,28 @@
+/* Телефон: добавки и фото-варианты */
+@media (max-width: 900px) {
+	.addons {
+		grid-template-columns: repeat(4, 1fr);
+	}
+	.addons button {
+		font-size: 13px;
+		padding: 8px 2px;
+	}
+	.addons span {
+		font-size: 12px;
+	}
+	.pics {
+		grid-template-columns: repeat(4, min(38vw, 180px));
+		overflow-x: auto;
+		margin: 0 calc(-1 * var(--gut));
+		padding: 0 var(--gut);
+		scrollbar-width: none;
+		scroll-snap-type: x proximity;
+		scroll-padding: var(--gut);
+	}
+	.pics::-webkit-scrollbar {
+		display: none;
+	}
+	.pics button {
+		scroll-snap-align: start;
+	}
+}

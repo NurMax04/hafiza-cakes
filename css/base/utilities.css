@@ -1,0 +1,23 @@
+/* Мелкие помощники: скрыть, показать только диктору */
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+/* набор значков SVG на странице: сами не рисуются */
+.defs {
+	position: absolute;
+}
+/* текст для тех, у кого выключен JavaScript */
+.nojs {
+	position: fixed;
+	inset: auto 16px 16px;
+	padding: 16px;
+	background: #fff;
+}
+[hidden] {
+	display: none !important;
+}

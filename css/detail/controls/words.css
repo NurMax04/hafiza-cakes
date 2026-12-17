@@ -1,0 +1,15 @@
+/* Поле для надписи */
+.words {
+	width: 100%;
+	min-height: 54px;
+	border: 0;
+	border-radius: 16px;
+	background: rgba(255, 255, 255, 0.62);
+	padding: 0 18px;
+	font: 500 17px var(--wide);
+	color: var(--ink);
+}
+.words::placeholder {
+	color: rgba(58, 8, 18, 0.62);
+	font-weight: 400;
+}

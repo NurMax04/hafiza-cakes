@@ -1,0 +1,95 @@
+/* Шапка: логотип, разделы, кнопка заказа */
+.top {
+	position: fixed;
+	z-index: 30;
+	inset: 0 0 auto;
+	padding: clamp(12px, 1.7vw, 20px) var(--gut);
+	display: flex;
+	align-items: center;
+	gap: 32px;
+	pointer-events: none;
+}
+.top > * {
+	pointer-events: auto;
+}
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	text-decoration: none;
+	color: #510b18;
+}
+.brand .lotus {
+	width: 54px;
+	height: 38px;
+}
+.brand span {
+	display: grid;
+	gap: 2px;
+}
+.brand b {
+	font:
+		600 32px/0.86 "Cormorant Garamond",
+		Georgia,
+		serif;
+}
+.brand i {
+	font-style: normal;
+	font-size: 12.5px;
+	line-height: 1.2;
+}
+.tabs {
+	display: flex;
+	gap: 4px;
+	margin-left: auto;
+}
+.tabs button {
+	min-height: 42px;
+	padding: 0 18px;
+	border-radius: 21px;
+	font-size: 15px;
+	font-weight: 500;
+	transition: background 0.25s;
+}
+.tabs button:hover {
+	background: rgba(255, 255, 255, 0.28);
+}
+.tabs button[aria-current="page"] {
+	background: rgba(255, 255, 255, 0.62);
+	font-weight: 600;
+}
+.right {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+}
+.orderbtn {
+	font-weight: 600;
+	font-size: 15px;
+	min-height: 44px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.orderbtn i {
+	font-style: normal;
+	min-width: 26px;
+	height: 26px;
+	padding: 0 7px;
+	border-radius: 13px;
+	background: var(--ink);
+	color: #fff;
+	font-size: 14px;
+	line-height: 26px;
+	text-align: center;
+	transition: background 0.3s;
+}
+.orderbtn.bump i {
+	animation: bump 0.5s var(--ease);
+}
+@keyframes bump {
+	40% {
+		transform: scale(1.5);
+		background: var(--berry);
+	}
+}

@@ -1,0 +1,51 @@
+/* Заголовки, цены, скидочные ярлыки */
+.big,
+h2 {
+	font: 800 calc(clamp(56px, 7.2vw, 116px) * var(--fit, 1))/0.84 var(--tall);
+	text-transform: uppercase;
+	letter-spacing: -0.012em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+.price {
+	font-size: clamp(17px, 1.35vw, 20px);
+	font-weight: 500;
+	line-height: 1.6;
+}
+.price b {
+	font-weight: 700;
+}
+s {
+	color: var(--ink-2);
+	font-weight: 400;
+	text-decoration-color: var(--berry);
+	text-decoration-thickness: 2px;
+}
+.off {
+	font-style: normal;
+	display: inline-block;
+	vertical-align: 0.08em;
+	padding: 2px 10px 3px;
+	border-radius: 12px;
+	background: var(--berry);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35;
+	white-space: nowrap;
+}
+h3 {
+	font-size: 16px;
+	font-weight: 600;
+	margin: 24px 0 10px;
+}
+h3 small {
+	font-size: 14px;
+	font-weight: 400;
+	color: var(--ink-2);
+	margin-left: 6px;
+}
+h3 .off {
+	font-size: 13px;
+	margin-left: 6px;
+}

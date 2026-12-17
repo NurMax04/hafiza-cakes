@@ -1,0 +1,13 @@
+/* Цвета, шрифты и отступы: меняются только здесь */
+:root {
+	--tint: #f0b9b4; /* меняется вместе с тортом, см. main.js */
+	--ink: #3a0812; /* вишнёвый, фирменный цвет в тёмной версии */
+	--ink-2: rgba(58, 8, 18, 0.72);
+	--line: rgba(58, 8, 18, 0.2);
+	--paper: rgba(255, 255, 255, 0.42);
+	--berry: #c9182b;
+	--wide: "Onest", system-ui, sans-serif;
+	--tall: "Fira Sans Extra Condensed", "Onest", "Arial Narrow", sans-serif;
+	--gut: clamp(18px, 3.4vw, 52px);
+	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

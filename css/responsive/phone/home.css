@@ -1,0 +1,35 @@
+/* Телефон: первый экран и лента */
+@media (max-width: 900px) {
+	.headline {
+		position: static;
+		width: auto;
+		padding: 116px var(--gut) 0;
+	}
+	.headline .big {
+		font-size: calc(min(16.5vw, 8vh, 92px) * var(--fit, 1));
+		max-width: 8.6em;
+	}
+	.headline .price {
+		padding: 8px 0 0;
+	}
+	#h-open {
+		position: absolute;
+		left: var(--gut);
+		right: var(--gut);
+		bottom: max(18px, env(safe-area-inset-bottom));
+		width: auto;
+	}
+	.reel {
+		width: min(420px, calc(100vw - 2 * var(--gut)));
+		bottom: calc(max(18px, env(safe-area-inset-bottom)) + 62px);
+	}
+	.tape {
+		height: 38px;
+	}
+	.reel-row {
+		margin-top: 4px;
+	}
+	.grid {
+		display: none;
+	}
+}

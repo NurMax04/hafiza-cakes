@@ -1,0 +1,99 @@
+/* Окно заказа */
+.order {
+	margin: 0 0 0 auto;
+	width: min(480px, 100vw);
+	max-width: none;
+	height: 100dvh;
+	max-height: none;
+	border: 0;
+	padding: 0;
+	background: #fff;
+	color: var(--ink);
+}
+.order[open] {
+	animation: slide 0.45s var(--ease);
+}
+@keyframes slide {
+	from {
+		transform: translateX(100%);
+	}
+}
+.order::backdrop {
+	background: rgba(58, 8, 18, 0.32);
+}
+.order-in {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	padding: 22px 26px max(24px, env(safe-area-inset-bottom));
+}
+.order-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+.order h2 {
+	font-size: 60px;
+}
+#o-list {
+	list-style: none;
+	padding: 0;
+	margin: 18px 0 0;
+	overflow-y: auto;
+	flex: 1;
+}
+#o-list li {
+	display: grid;
+	grid-template-columns: 92px 1fr auto;
+	gap: 4px 16px;
+	padding: 16px 0;
+	border-top: 1px solid var(--line);
+	align-items: start;
+}
+#o-list img {
+	max-width: 92px;
+	max-height: 84px;
+	grid-row: span 2;
+	justify-self: center;
+}
+#o-list b {
+	font-weight: 600;
+}
+#o-list p {
+	font-size: 14px;
+	color: var(--ink-2);
+	grid-column: 2/4;
+	line-height: 1.4;
+}
+#o-list .price {
+	font-size: 16px;
+	white-space: nowrap;
+	display: grid;
+	justify-items: end;
+	line-height: 1.35;
+}
+#o-list .price s {
+	font-size: 14px;
+}
+#o-list .off {
+	font-size: 12.5px;
+	padding: 1px 8px 2px;
+}
+#o-list .del {
+	font-size: 14px;
+	min-height: 32px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	justify-self: start;
+	grid-column: 2;
+}
+.o-empty {
+	margin-top: 18px;
+	max-width: 34ch;
+}
+.o-foot {
+	border-top: 1px solid var(--line);
+	padding-top: 18px;
+	display: grid;
+	gap: 16px;
+}

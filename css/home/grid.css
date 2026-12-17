@@ -1,0 +1,28 @@
+/* Мелкая сетка всех позиций раздела */
+.grid {
+	position: absolute;
+	right: var(--gut);
+	bottom: clamp(20px, 4vh, 40px);
+	display: grid;
+	grid-template-columns: repeat(var(--cols, 5), 58px);
+	gap: 4px;
+}
+.grid button {
+	width: 58px;
+	height: 52px;
+	border-radius: 12px;
+	display: grid;
+	place-items: center;
+	transition: background 0.25s;
+}
+.grid img {
+	max-width: 46px;
+	max-height: 42px;
+	transition: transform 0.35s var(--ease);
+}
+.grid button:hover img {
+	transform: scale(1.12);
+}
+.grid button[aria-current="true"] {
+	background: rgba(255, 255, 255, 0.62);
+}

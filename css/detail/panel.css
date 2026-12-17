@@ -1,0 +1,75 @@
+/* Правая панель: название, текст, факты */
+.panel {
+	position: relative;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	transform: translateX(30px);
+	transition: transform 0.6s var(--ease);
+}
+.is-open .panel {
+	transform: none;
+}
+.scroll {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: none;
+	padding: clamp(84px, 12vh, 118px) var(--gut) 28px 8px;
+	-webkit-mask: linear-gradient(to top, transparent, #000 34px);
+	mask: linear-gradient(to top, transparent, #000 34px);
+}
+.scroll::-webkit-scrollbar {
+	display: none;
+}
+.close {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	font-size: 15px;
+	font-weight: 500;
+}
+.close-top {
+	display: none;
+}
+.close svg {
+	width: 20px;
+	height: 20px;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	fill: none;
+	stroke-linecap: round;
+}
+.scroll > .close {
+	float: right;
+	margin: -10px 0 0 16px;
+}
+.panel h2 {
+	font-size: calc(clamp(48px, 4.5vw, 72px) * var(--fit, 1));
+	padding-top: 4px;
+}
+.d-text {
+	margin-top: 14px;
+	max-width: 46ch;
+	color: var(--ink-2);
+	text-wrap: pretty;
+}
+.facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 28px;
+	margin-top: 14px;
+}
+.facts div {
+	display: flex;
+	gap: 8px;
+}
+.facts dt {
+	color: var(--ink-2);
+}
+.facts dd {
+	margin: 0;
+	font-weight: 600;
+}
