@@ -32,7 +32,7 @@ export function panel() {
 		segSet("sizes", st.size);
 		segSet("fills", st.fill);
 	}
-	if (K === "set") {
+	if (opened.shelf) {
 		const b = $("qty").querySelectorAll("button");
 		$("qty").querySelector("output").textContent = st.qty;
 		b[0].disabled = st.qty < 2;

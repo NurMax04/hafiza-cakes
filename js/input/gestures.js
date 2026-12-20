@@ -74,7 +74,7 @@ export function initGestures() {
 		// нажали на боковой вариант: он выходит вперёд
 		const { opened, cakes, variants } = S;
 		let best = null;
-		const all = opened.kind === "set" ? cakes.slice(0, opened.M).map((s, i) => [s, i]) : [...variants.map(v => [v, v.idx]), [cakes[opened.i], opened.home]];
+		const all = opened.shelf ? cakes.slice(0, opened.M).map((s, i) => [s, i]) : [...variants.map(v => [v, v.idx]), [cakes[opened.i], opened.home]];
 		for (const [v, i] of all) {
 			const w = (v.w * v.s) / 2, h = (v.h * v.s) / 2;
 			if (Math.abs(e.clientX - v.x) < w && Math.abs(e.clientY + S.sy - v.y) < h && (!best || +v.el.style.zIndex > +best[0].el.style.zIndex)) best = [v, i];
@@ -107,7 +107,7 @@ export function initGestures() {
 			}
 			return;
 		}
-		if (d) {
+		if (d && !e.target.closest(".seg")) {
 			e.preventDefault();
 			go(pos.to + d);
 		}

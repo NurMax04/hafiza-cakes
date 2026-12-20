@@ -1,15 +1,19 @@
-/* Разделы: Торты, Клубника, Бенто. Старые картинки уезжают, новые вкатываются */
+/* Разделы: Торты, Клубника (боксы и букеты), Бенто. Старые картинки уезжают, новые вкатываются */
 import { $, $$, tape } from "../core/dom.js";
 import { mod, calm, esc } from "../core/util.js";
 import { S } from "../core/state.js";
 import { thumb } from "../core/assets.js";
-import { SECTIONS, START } from "../core/sections.js";
+import { SECTIONS, START, KINDS, tabOf } from "../core/sections.js";
 import { pos, open, inside } from "../engine/spring.js";
 import { Sprite } from "../engine/sprite.js";
 import { wake } from "../engine/loop.js";
 import { setTints, tintNow, tintAt, crossfade, resetBg, settleTint } from "../engine/background.js";
 import { buildNames, centre } from "./names.js";
 import { finishClose } from "../detail/card.js";
+import { seg, segSet } from "../detail/controls.js";
+
+const kindIdx = name => KINDS.findIndex(k => k[0] === name);
+const path = () => (S.sec === "cakes" ? location.pathname : "#" + S.sec);
 
 export function showSection(name, at, quiet) {
 	if (inside()) {
@@ -49,7 +53,9 @@ export function showSection(name, at, quiet) {
 	$("grid").innerHTML = S.items.map((it, i) => `<button type="button" data-i="${i}" aria-label="${esc(it.name)}"><img src="${thumb(it.file)}" alt="" loading="lazy"></button>`).join("");
 	$("grid").style.setProperty("--cols", Math.min(5, N <= 6 ? 3 : 5));
 	tape.setAttribute("aria-valuemax", N);
-	$$("#tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.sec === name ? "page" : "false"));
+	$$("#tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.sec === tabOf(name) ? "page" : "false"));
+	$("kinds").hidden = kindIdx(name) < 0;
+	if (kindIdx(name) >= 0) segSet("kinds", kindIdx(name));
 	settleTint(tintAt(s));
 	wake();
 }
@@ -58,9 +64,14 @@ export function initTabs() {
 	$("tabs").addEventListener("click", e => {
 		const b = e.target.closest("button");
 		if (!b) return;
-		const was = inside();
-		if (b.dataset.sec === S.sec && !was) return;
-		showSection(b.dataset.sec, b.dataset.sec === S.sec ? centre() : undefined);
-		history[was ? "pushState" : "replaceState"]({ sec: S.sec }, "", S.sec === "cakes" ? location.pathname : "#" + S.sec);
+		const was = inside(), same = b.dataset.sec === tabOf(S.sec);
+		if (same && !was) return;
+		showSection(same ? S.sec : b.dataset.sec, same ? centre() : undefined);
+		history[was ? "pushState" : "replaceState"]({ sec: S.sec }, "", path());
+	});
+	seg("kinds", KINDS.map(k => k[1]), n => {
+		if (KINDS[n][0] === S.sec) return;
+		showSection(KINDS[n][0]);
+		history.replaceState({ sec: S.sec }, "", path());
 	});
 }

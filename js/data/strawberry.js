@@ -1,4 +1,4 @@
-/* Клубника в шоколаде: сеты и поштучно. */
+/* Клубника в шоколаде: боксы, букеты и поштучно. */
 /* ---------- КЛУБНИКА В ШОКОЛАДЕ ---------- price: обычная цена, до акции */
 export const SETS = [
   { id: "set-kinder",    name: "Киндер",    price: 4690,  count: "6 шт",  items: "6 шт клубники",                          tint: "#b7cdb2" },
@@ -9,6 +9,19 @@ export const SETS = [
   { id: "set-mega",      name: "Мега",      price: 12900, count: "20 шт", items: "20 шт клубники",                         tint: "#a9c6d2" },
 ];
 export const SET_TEXT = "Клубника в белом и тёмном шоколаде пополам, в подарочной упаковке. Фото показывает пример оформления, детали подтвердим в WhatsApp.";
+
+/* ---------- БУКЕТЫ ---------- своя рулетка, цена как на афише, без акции.
+   Состав взят с фото: в «M» ежевики нет. */
+export const BOUQUETS = [
+  { id: "buket-m",  name: "Букет M",  price: 21500, items: "клубника, малина и голубика",          tint: "#c4d3bd",
+    photo: "https://nurmax04.github.io/hafiza-cakes/img/photo/buket-m.jpg" },
+  { id: "buket-l",  name: "Букет L",  price: 26500, items: "клубника, малина, голубика и ежевика", tint: "#ecc7b6",
+    photo: "https://nurmax04.github.io/hafiza-cakes/img/photo/buket-l.jpg" },
+  { id: "buket-xl", name: "Букет XL", price: 31500, items: "клубника, малина, голубика и ежевика", tint: "#c5cfdd",
+    photo: "https://nurmax04.github.io/hafiza-cakes/img/photo/buket-xl.jpg" },
+];
+export const BOUQUET_TEXT = "Клубника в белом, молочном и тёмном шоколаде вперемешку со свежими ягодами. Бордовая бумага, атласная лента и бирка «Хафиза». Фото показывает пример оформления, детали подтвердим в WhatsApp.";
+
 export const PIECES = [
   { key: "dark",  name: "Тёмный шоколад", price: 450 },
   { key: "white", name: "Белый шоколад",  price: 460 },

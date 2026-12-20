@@ -6,7 +6,7 @@ import { thumb } from "../core/assets.js";
 import { weightsOf } from "../core/pricing.js";
 import { shapeIdx, colorIdx, filesOf, find } from "../core/sections.js";
 import { SHAPES } from "../data/cakes.js";
-import { SETS, SET_TEXT, PIECE_TEXT } from "../data/strawberry.js";
+import { SETS, SET_TEXT, BOUQUETS, BOUQUET_TEXT, PIECE_TEXT } from "../data/strawberry.js";
 import { BENTO, COLORS, FILLINGS } from "../data/bento.js";
 import { pos, open, ring, size, inside } from "../engine/spring.js";
 import { Sprite } from "../engine/sprite.js";
@@ -27,12 +27,13 @@ function state(i) {
 	const it = S.items[i], K = it.kind, c = it.c;
 	S.opened = {
 		i, it, kind: K,
-		M: { cake: 4, set: SETS.length, bento: COLORS.length, piece: 0 }[K],
-		home: K === "cake" ? shapeIdx(c.shape) : K === "bento" ? colorIdx(it.color) : K === "set" ? i : 0,
+		M: { cake: 4, set: SETS.length, bouquet: BOUQUETS.length, bento: COLORS.length, piece: 0 }[K],
+		shelf: K === "set" || K === "bouquet", // варианты, это соседи по рулетке: боксы или букеты
+		home: K === "cake" ? shapeIdx(c.shape) : K === "bento" ? colorIdx(it.color) : K === "set" || K === "bouquet" ? i : 0,
 	};
 	const st = (S.st = { sel: S.opened.home, other: false, own: false });
 	if (K === "cake") Object.assign(st, { weight: c.weight, add: new Set(), top: null, can: null });
-	if (K === "set") st.qty = 1;
+	if (S.opened.shelf) st.qty = 1;
 	if (K === "bento") Object.assign(st, { size: it.size, text: "", fill: -1 });
 	if (K === "piece") Object.assign(st, { dark: 5, white: 5 });
 }
@@ -72,7 +73,7 @@ function dress() {
 	const files = filesOf(it);
 	chips(files.length ? files : null);
 	info();
-	$$("[data-for]").forEach(e => (e.hidden = e.dataset.for !== K));
+	$$("[data-for]").forEach(e => (e.hidden = !e.dataset.for.split(" ").includes(K)));
 	$("other").hidden = K !== "cake" && K !== "bento";
 	$("other").textContent = K === "bento" ? "Нужен свой рисунок, обсудим в чате" : "Нужен другой декор, обсудим в чате";
 	$("sum").val = 0;
@@ -97,7 +98,7 @@ export function openItem(i, push = true) {
 	const { it, kind: K } = S.opened;
 	if (dressed !== it.id) dress();
 	dressed = "";
-	size.jump(K === "cake" ? weightScale(it.c.weight) : K === "set" ? 0.94 : K === "bento" ? bentoScale(it.size) : 1);
+	size.jump(K === "cake" ? weightScale(it.c.weight) : K === "set" || K === "bouquet" ? 0.94 : K === "bento" ? bentoScale(it.size) : 1);
 	ring.jump(S.opened.home);
 	if (K === "bento") {
 		document.fonts.load("40px Pacifico", "Аяқ").then(() => {
@@ -126,7 +127,7 @@ export function openItem(i, push = true) {
 
 /* маленькие кнопки под кругом */
 function chips(files) {
-	const K = S.opened.kind, list = K === "cake" ? SHAPES : K === "bento" ? COLORS : K === "set" ? SETS : [];
+	const K = S.opened.kind, list = K === "cake" ? SHAPES : K === "bento" ? COLORS : K === "set" ? SETS : K === "bouquet" ? BOUQUETS : [];
 	$("shapes").innerHTML =
 		list.map((s, i) => `<button type="button" data-i="${i}"><img src="${thumb(files ? files[i] : s.id)}" alt="" decoding="async">${s.name}</button>`).join("") +
 		(K === "cake"
@@ -138,7 +139,7 @@ function chips(files) {
 function info() {
 	const { opened, st } = S, it = opened.it, K = opened.kind;
 	const fact = rows => ($("d-facts").innerHTML = rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(""));
-	$("d-price").hidden = K !== "set";
+	$("d-price").hidden = !opened.shelf;
 	const title = K === "bento" ? BENTO[st.size].name : it.name;
 	$("d-name").textContent = title;
 	$("d-name").style.setProperty("--fit", Math.min(1, 9.4 / Math.max(...title.split(" ").map(w => w.length))).toFixed(3));
@@ -150,6 +151,11 @@ function info() {
 		$("d-price").innerHTML = it.price();
 		$("d-text").textContent = SET_TEXT;
 		fact([["Внутри", it.s.items], ["Шоколад", "бельгийский, 100%"], ["Входит в цену", "упаковка и пакет"]]);
+	}
+	if (K === "bouquet") {
+		$("d-price").innerHTML = it.price();
+		$("d-text").textContent = BOUQUET_TEXT;
+		fact([["Внутри", it.s.items], ["Шоколад", "белый, молочный и тёмный"]]);
 	}
 	if (K === "piece") {
 		$("d-text").textContent = PIECE_TEXT;
@@ -168,7 +174,7 @@ export function closeItem(pop) {
 	if (!pop && history.state && history.state.item) return history.back();
 	const { opened } = S;
 	document.body.classList.remove("is-open");
-	if (opened.kind !== "set" && opened.M) ring.to = nearRing(opened.home);
+	if (!opened.shelf && opened.M) ring.to = nearRing(opened.home);
 	size.to = 1;
 	if (opened.kind === "bento") S.cakes[opened.i].set(opened.it.file);
 	strip();
@@ -198,7 +204,7 @@ export function turnTo(to) {
 	ring.to = to;
 	st.sel = mod(to, opened.M);
 	st.own = false;
-	if (opened.kind === "set") {
+	if (opened.shelf) {
 		opened.i = st.sel;
 		opened.it = S.items[st.sel];
 		pos.to = near(st.sel);

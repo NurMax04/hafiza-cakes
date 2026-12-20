@@ -4,14 +4,14 @@ import { S } from "../core/state.js";
 import { priceAt, oldCake, PROMO } from "../core/pricing.js";
 import { MENU_URL, CAKE_OFF, SET_PROMO } from "../data/shop.js";
 import { CAKES, SHAPES, ADDONS, TOPPERS, CANDLES } from "../data/cakes.js";
-import { SETS, PIECES } from "../data/strawberry.js";
+import { SETS, BOUQUETS, PIECES } from "../data/strawberry.js";
 import { BENTO, COLORS, FILLINGS } from "../data/bento.js";
 
 /* короткая запись текущего выбора в открытой карточке: её кладём в заказ */
 export function snapshot() {
 	const { opened, st } = S, K = opened.kind, it = opened.it;
 	if (K === "cake") return { kind: K, slug: it.c.slug, shape: st.sel, own: st.own, weight: st.weight, add: [...st.add].sort(), top: st.top, can: st.can, other: st.other };
-	if (K === "set") return { kind: K, id: it.s.id, qty: st.qty };
+	if (opened.shelf) return { kind: K, id: it.s.id, qty: st.qty };
 	if (K === "piece") return { kind: K, dark: st.dark, white: st.white };
 	return { kind: K, size: st.size, color: st.sel, text: st.text.trim(), fill: st.fill, other: st.other };
 }
@@ -28,6 +28,17 @@ export function line(o) {
 				`🍓 Сет «${s.name}», клубника в шоколаде\n🎁 Внутри: ${s.items}\n🔢 Количество: ${q}\n` +
 				`💰 Цена: ${q > 1 ? `${q} × ` : ""}${money(p)}${SET_PROMO ? ` (акция −${money(SET_PROMO)}, обычная ${money(s.price)})` : ""}\n` +
 				`📷 Фото: ${s.photo || `${MENU_URL}img/strawberry/${s.id}.jpg`}\n`,
+		};
+	}
+	if (o.kind === "bouquet") {
+		const s = BOUQUETS.find(x => x.id === o.id), q = o.qty || 1;
+		return {
+			img: s.id, name: s.name, price: s.price * q, old: 0,
+			short: q > 1 ? `${q} × ${money(s.price)}` : "клубника в шоколаде",
+			desc: (q > 1 ? `${q} ${q < 5 ? "букета" : "букетов"}, в каждом ` : "") + s.items,
+			msg:
+				`💐 ${s.name}, клубника в шоколаде\n🎁 Внутри: ${s.items}\n🔢 Количество: ${q}\n` +
+				`💰 Цена: ${q > 1 ? `${q} × ` : ""}${money(s.price)}\n📷 Фото: ${s.photo}\n`,
 		};
 	}
 	if (o.kind === "piece") {

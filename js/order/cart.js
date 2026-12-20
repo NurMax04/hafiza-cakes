@@ -34,7 +34,7 @@ export function resetAdd() {
 function fly() {
 	if (calm) return;
 	const { opened, st, cakes, variants } = S, K = opened.kind;
-	const v = K === "set" ? cakes[st.sel] : K === "piece" ? null : st.sel === opened.home ? cakes[opened.i] : variants.find(v => v.idx === st.sel);
+	const v = opened.shelf ? cakes[st.sel] : K === "piece" ? null : st.sel === opened.home ? cakes[opened.i] : variants.find(v => v.idx === st.sel);
 	const r = v ? v.img.getBoundingClientRect() : { left: L.cx - L.S * 0.4, top: L.cy - L.S * 0.4, width: L.S * 0.8, height: L.S * 0.7 };
 	const b = $("order-count").getBoundingClientRect(), g = new Image();
 	g.src = v ? v.img.src : "img/cakes/pieces.webp";

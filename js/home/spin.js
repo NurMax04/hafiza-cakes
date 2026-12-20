@@ -13,7 +13,7 @@ export function initSpin() {
 		let r;
 		do r = Math.floor(Math.random() * N);
 		while (r === centre());
-		const turns = N > 6 ? 2 : 3;
+		const turns = Math.max(2, Math.round(18 / N)); // короткую рулетку крутим больше раз, чтобы путь был одинаковым
 		const end = near(r) + N * turns + (near(r) < pos.to ? N : 0), from = pos.v, t0 = performance.now(), T = 3200;
 		if (calm) return go(near(r));
 		S.free = true;

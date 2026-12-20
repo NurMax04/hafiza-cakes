@@ -23,7 +23,7 @@ def weights(p,step=1.):
     q=np.array(p+[p[0]]);L=np.r_[0,np.cumsum(np.hypot(*np.diff(q[:,:2],axis=0).T))];n=int(L[-1]/step);t=np.linspace(0,L[-1],n,endpoint=False)
     # екі дәл нүктенің арасы ғана бекітіледі
     w=np.interp(t,L,q[:,2]);return np.where(w>.97,1.,np.where(w>.5,w,0))
-def snap(im,p,R=13,lam=.10,ctr=.35):
+def snap(im,p,R=13,lam=.10,ctr=.35,sm=1.2):
     W=weights(p);c=dense([a[:2] for a in p]);area=np.sum(c[:,0]*np.roll(c[:,1],-1)-np.roll(c[:,0],-1)*c[:,1])
     s=gauss1(c,3);t=np.roll(s,-3,0)-np.roll(s,3,0);t/=np.hypot(*t.T)[:,None]+1e-6
     n=np.stack([t[:,1],-t[:,0]],1)*(1 if area>0 else -1)
@@ -46,7 +46,7 @@ def snap(im,p,R=13,lam=.10,ctr=.35):
     for k in range(len(CC)-1,-1,-1):
         path[k]=j;j=j+B[k][j]
     ofs=o[path[N:2*N]].astype(float)
-    ofs=gauss1(ofs[:,None],1.2)[:,0]
+    ofs=gauss1(ofs[:,None],sm)[:,0]
     return c+n*(ofs[:,None]-.9)
 def raster(q,w,h,ss=4):
     m=Image.new('L',(w*ss,h*ss),0);ImageDraw.Draw(m).polygon([((x+.5)*ss,(y+.5)*ss) for x,y in q],fill=255)

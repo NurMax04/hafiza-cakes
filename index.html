@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="css/detail/controls/words.css">
 <link rel="stylesheet" href="css/detail/controls/choices.css">
 <link rel="stylesheet" href="css/detail/controls/other.css">
+<link rel="stylesheet" href="css/home/kinds.css">
 <link rel="stylesheet" href="css/detail/buy.css">
 <link rel="stylesheet" href="css/decor/bits.css">
 <link rel="stylesheet" href="css/decor/topper.css">
@@ -119,6 +120,7 @@
     <button class="btn" id="h-open" type="button">Открыть торт</button>
   </div>
   <div class="reel">
+    <div class="seg kinds" id="kinds" role="radiogroup" aria-label="Боксы или букеты" hidden></div>
     <div class="tape" id="tape" role="slider" tabindex="0" aria-label="Листать" aria-valuemin="1" aria-valuemax="10"><i></i></div>
     <div class="reel-row">
       <span id="h-count"></span>
@@ -152,9 +154,9 @@
       <div class="pics" id="candles" role="group" aria-labelledby="l-c"></div>
     </div>
 
-    <div data-for="set">
-      <div class="rows"><div class="row"><div><b>Сколько сетов</b></div>
-        <div class="step" id="qty" role="group" aria-label="Сколько сетов"><button type="button" data-d="-1" aria-label="Меньше">−</button><output>1</output><button type="button" data-d="1" aria-label="Больше">+</button></div></div></div>
+    <div data-for="set bouquet">
+      <div class="rows"><div class="row"><div><b>Количество</b></div>
+        <div class="step" id="qty" role="group" aria-label="Количество"><button type="button" data-d="-1" aria-label="Меньше">−</button><output>1</output><button type="button" data-d="1" aria-label="Больше">+</button></div></div></div>
     </div>
 
     <div data-for="piece">

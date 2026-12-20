@@ -82,7 +82,7 @@ export function renderDeco() {
 		}
 	}
 	if (K === "piece") pile();
-	if (K !== "set") all().forEach(v => v.el.classList.toggle("front", front(v)));
+	if (!opened.shelf) all().forEach(v => v.el.classList.toggle("front", front(v)));
 	S.decoDirty = true;
 	wake();
 }

@@ -55,13 +55,14 @@ const QA = {}, QB = {};
 /* расставить все картинки по текущим значениям пружин */
 function draw() {
 	const { cakes, variants, opened, VW, VH } = S;
-	const o = clamp(open.v, 0, 1.06), lean = clamp(pos.s * 0.9, -9, 9), K = opened && opened.kind, N = S.N;
+	const o = clamp(open.v, 0, 1.06), lean = clamp(pos.s * 0.9, -9, 9), shelf = opened && opened.shelf, N = S.N;
+	const fade = N < 5 ? 2.4 : 1; // позиций мало: соседи видны полностью и тают только у самого края
 	if (!S.hold) {
 		for (let i = 0; i < cakes.length; i++) {
 			const d = mod(i - pos.v + N / 2, N) - N / 2;
 			const mine = opened && i === opened.i;
-			const seated = opened && (K === "set" ? i < opened.M : mine && K !== "piece");
-			let a = clamp(Math.min(4, N / 2) - Math.abs(d), 0, 1);
+			const seated = opened && (shelf ? i < opened.M : mine && opened.M);
+			let a = clamp((Math.min(4, N / 2) - Math.abs(d)) * fade, 0, 1);
 			if (!seated && !mine) a *= clamp(1 - o * 1.7, 0, 1);
 			if (a <= 0.01 && !seated) {
 				cakes[i].put(0, 0, 0, 0, 0, 0);
@@ -70,12 +71,12 @@ function draw() {
 			path(clamp(d * (mine || seated ? 1 : 1 + o * 0.8), -4, 4));
 			let x = PT[0] * VW, y = PT[1] * VH, s = PT[2] * L.home, r = PT[3] + lean * (1 - o), z = 30 - Math.round(Math.abs(d) * 4);
 			if (seated) {
-				const q = seat(K === "set" ? i : opened.home, 0, QA);
+				const q = seat(shelf ? i : opened.home, 0, QA);
 				x = mix(x, q.x, o);
 				y = mix(y, q.y, o);
 				s = mix(s, q.s * q.grow, o);
 				r *= 1 - o;
-				z = o > 0.5 ? q.z : K === "set" ? z : 40;
+				z = o > 0.5 ? q.z : shelf ? z : 40;
 				a = Math.max(a, clamp(o, 0, 1));
 			} else if (mine) {
 				x = mix(x, L.cx, o);

@@ -2,7 +2,7 @@
 import { stage } from "../core/dom.js";
 import { S, L } from "../core/state.js";
 import { src } from "../core/assets.js";
-import { META, PAD } from "../data/images.js";
+import { META, PAD, SCALE } from "../data/images.js";
 import { wake } from "./loop.js";
 
 export class Sprite {
@@ -29,7 +29,7 @@ export class Sprite {
 		this.H = H;
 		this.w = w;
 		this.h = h;
-		this.n = 1 / Math.sqrt(w * h) / Math.pow(w / h, 0.18); // одинаковая «масса» на глаз
+		this.n = (SCALE[file] || 1) / Math.sqrt(w * h) / Math.pow(w / h, 0.18); // одинаковая «масса» на глаз
 		this.img.src = src(file);
 		this.ready = false;
 		const i = this.img;

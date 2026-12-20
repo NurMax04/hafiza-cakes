@@ -1,9 +1,9 @@
-/* Три раздела рулетки и их позиции */
+/* Разделы рулетки и их позиции. У клубники две рулетки: боксы и букеты */
 import { money, kg } from "./util.js";
 import { priceAt, oldCake, priceHTML, PROMO } from "./pricing.js";
 import { CAKE_OFF, SET_PROMO } from "../data/shop.js";
 import { CAKES, SHAPES } from "../data/cakes.js";
-import { SETS, PIECES, PIECE_TINT } from "../data/strawberry.js";
+import { SETS, BOUQUETS, PIECES, PIECE_TINT } from "../data/strawberry.js";
 import { BENTO, COLORS, BENTO_SHOW } from "../data/bento.js";
 
 export const shapeIdx = k => SHAPES.findIndex(s => s.key === k);
@@ -27,6 +27,10 @@ export const SECTIONS = {
 			price: () => priceHTML(`от ${money(Math.min(...PIECES.map(p => p.price)))}`, 0, "за штуку"),
 		},
 	],
+	bouquets: BOUQUETS.map(s => ({
+		kind: "bouquet", id: s.id, s, name: s.name, file: s.id, tint: s.tint, open: "Открыть букет",
+		price: () => priceHTML(money(s.price)),
+	})),
 	bento: BENTO_SHOW.map(([size, color, tint]) => ({
 		kind: "bento", id: `${BENTO[size].key}-${color}`, size, color, name: BENTO[size].name, file: `${BENTO[size].key}-${color}`, tint, open: "Оформить бенто",
 		price: () => priceHTML(money(BENTO[size].price), 0, `за ${BENTO[size].grams}`),
@@ -34,7 +38,12 @@ export const SECTIONS = {
 };
 
 /* с какой позиции начинается каждый раздел */
-export const START = { cakes: 1, strawberry: 2, bento: 0 };
+export const START = { cakes: 1, strawberry: 2, bouquets: 1, bento: 0 };
+
+/* рулетки внутри раздела «Клубника»: переключатель над лентой */
+export const KINDS = [["strawberry", "Боксы"], ["bouquets", "Букеты"]];
+/* какая вкладка в шапке подсвечена */
+export const tabOf = sec => (sec === "bouquets" ? "strawberry" : sec);
 
 /* картинки-варианты одной позиции: формы торта, цвета бенто */
 export const filesOf = it =>
