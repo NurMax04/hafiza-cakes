@@ -1,0 +1,25 @@
+/* Шрифты лежат в папке fonts, чтобы не ждать чужой сервер. Как обновить: tools/fonts.py */
+@font-face {
+	font-family: "Onest"; /* основной текст */
+	font-weight: 400 700;
+	font-display: swap;
+	src: url(../../fonts/onest.woff2) format("woff2");
+}
+@font-face {
+	font-family: "Fira Sans Extra Condensed"; /* крупные названия и суммы */
+	font-weight: 800;
+	font-display: swap;
+	src: url(../../fonts/fira-sans-extra-condensed.woff2) format("woff2");
+}
+@font-face {
+	font-family: "Cormorant Garamond"; /* логотип, только кириллица */
+	font-weight: 600;
+	font-display: swap;
+	src: url(../../fonts/cormorant-garamond.woff2) format("woff2");
+}
+@font-face {
+	font-family: "Pacifico"; /* надпись кремом на бенто, грузится только там */
+	font-weight: 400;
+	font-display: swap;
+	src: url(../../fonts/pacifico.woff2) format("woff2");
+}

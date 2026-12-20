@@ -6,6 +6,7 @@
 
 - Бағалар, мәтіндер, жеңілдіктер: `js/data/` (`shop.js` ішінде `CAKE_OFF`, `CAKE_OLD`, `SET_PROMO`, WhatsApp нөмірі `WHATSAPP`)
 - Клубника бөлімінде екі рулетка бар: «Боксы» (`SETS`) және «Букеты» (`BOUQUETS`), екеуі де `js/data/strawberry.js` ішінде. Ауыстырғыш: `KINDS` (`js/core/sections.js`), стилі `css/home/kinds.css`
+- Қаріптер: `fonts/` (ашық OFL лицензиясы, мәтіні қасында), `css/base/fonts.css`. Жаңа әріп керек болса: `tools/fonts.py`
 - Суреттер: `img/cakes`, кішілері `img/thumbs`. Контурмен қию скрипттері: `tools/`
 - Жинау керек емес: таза HTML, CSS, JS
 
