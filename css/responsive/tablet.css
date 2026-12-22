@@ -4,3 +4,13 @@
 		height: min(54dvh, 600px);
 	}
 }
+/* невысокий телефон: кнопки вариантов пониже, чтобы не закрывали сам товар */
+@media (max-width: 900px) and (max-height: 720px) {
+	.shapes button {
+		min-height: 64px;
+		gap: 4px;
+	}
+	.shapes img {
+		max-height: 30px;
+	}
+}

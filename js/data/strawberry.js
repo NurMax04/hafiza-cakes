@@ -11,13 +11,13 @@ export const SETS = [
 export const SET_TEXT = "Клубника в белом и тёмном шоколаде пополам, в подарочной упаковке. Фото показывает пример оформления, детали подтвердим в WhatsApp.";
 
 /* ---------- БУКЕТЫ ---------- своя рулетка, цена как на афише, без акции.
-   Состав взят с фото: в «M» ежевики нет. */
+   count: сколько клубники, из постов hafiza_sweet_studio. Остальные ягоды взяты с фото: в «M» ежевики нет. */
 export const BOUQUETS = [
-  { id: "buket-m",  name: "Букет M",  price: 21500, items: "клубника, малина и голубика",          tint: "#c4d3bd",
+  { id: "buket-m",  name: "Букет M",  price: 21500, count: "17 шт", items: "17 шт клубники, малина и голубика",          tint: "#c4d3bd",
     photo: "https://nurmax04.github.io/hafiza-cakes/img/photo/buket-m.jpg" },
-  { id: "buket-l",  name: "Букет L",  price: 26500, items: "клубника, малина, голубика и ежевика", tint: "#ecc7b6",
+  { id: "buket-l",  name: "Букет L",  price: 26500, count: "21 шт", items: "21 шт клубники, малина, голубика и ежевика", tint: "#ecc7b6",
     photo: "https://nurmax04.github.io/hafiza-cakes/img/photo/buket-l.jpg" },
-  { id: "buket-xl", name: "Букет XL", price: 31500, items: "клубника, малина, голубика и ежевика", tint: "#c5cfdd",
+  { id: "buket-xl", name: "Букет XL", price: 31500, count: "37 шт", items: "37 шт клубники, малина, голубика и ежевика", tint: "#c5cfdd",
     photo: "https://nurmax04.github.io/hafiza-cakes/img/photo/buket-xl.jpg" },
 ];
 export const BOUQUET_TEXT = "Клубника в белом, молочном и тёмном шоколаде вперемешку со свежими ягодами. Бордовая бумага, атласная лента и бирка «Хафиза». Фото показывает пример оформления, детали подтвердим в WhatsApp.";

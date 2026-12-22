@@ -34,7 +34,7 @@ export function line(o) {
 		const s = BOUQUETS.find(x => x.id === o.id), q = o.qty || 1;
 		return {
 			img: s.id, name: s.name, price: s.price * q, old: 0,
-			short: q > 1 ? `${q} × ${money(s.price)}` : "клубника в шоколаде",
+			short: q > 1 ? `${q} × ${money(s.price)}` : s.items,
 			desc: (q > 1 ? `${q} ${q < 5 ? "букета" : "букетов"}, в каждом ` : "") + s.items,
 			msg:
 				`💐 ${s.name}, клубника в шоколаде\n🎁 Внутри: ${s.items}\n🔢 Количество: ${q}\n` +

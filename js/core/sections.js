@@ -29,7 +29,7 @@ export const SECTIONS = {
 	],
 	bouquets: BOUQUETS.map(s => ({
 		kind: "bouquet", id: s.id, s, name: s.name, file: s.id, tint: s.tint, open: "Открыть букет",
-		price: () => priceHTML(money(s.price)),
+		price: () => priceHTML(money(s.price), 0, `за ${s.count}`),
 	})),
 	bento: BENTO_SHOW.map(([size, color, tint]) => ({
 		kind: "bento", id: `${BENTO[size].key}-${color}`, size, color, name: BENTO[size].name, file: `${BENTO[size].key}-${color}`, tint, open: "Оформить бенто",

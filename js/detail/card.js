@@ -129,7 +129,7 @@ export function openItem(i, push = true) {
 function chips(files) {
 	const K = S.opened.kind, list = K === "cake" ? SHAPES : K === "bento" ? COLORS : K === "set" ? SETS : K === "bouquet" ? BOUQUETS : [];
 	$("shapes").innerHTML =
-		list.map((s, i) => `<button type="button" data-i="${i}"><img src="${thumb(files ? files[i] : s.id)}" alt="" decoding="async">${s.name}</button>`).join("") +
+		list.map((s, i) => `<button type="button" data-i="${i}"><img src="${thumb(files ? files[i] : s.id)}" alt="" decoding="async">${s.name}${s.count ? `<small>${s.count}</small>` : ""}</button>`).join("") + // у боксов и букетов под названием сколько клубники
 		(K === "cake"
 			? `<button type="button" id="own"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 24c-3-8 5-16 12-13 5 2 8-2 11 2 4 6 1 16-7 18-7 2-13 0-16-7z" stroke-dasharray="4 4"/></svg>Своя форма</button>`
 			: "");
